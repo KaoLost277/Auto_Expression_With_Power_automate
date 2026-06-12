@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoExpresso | JSON Viewer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+        :root {
+            --bg-main: #1e1e1e;
+            --bg-elevated: #252526;
+            --bg-surface: #2d2d30;
+            --text-main: #d4d4d4;
+            --text-muted: #9da3ae;
+            --accent: #4fc1ff;
+            --panel-border: #3c3c3c;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background:
+                radial-gradient(circle at 20% -10%, rgba(79, 193, 255, 0.18), transparent 38%),
+                radial-gradient(circle at 100% 0%, rgba(12, 120, 180, 0.2), transparent 34%),
+                linear-gradient(165deg, #111214 0%, #1b1c1f 45%, #141517 100%);
+            color: var(--text-main);
+        }
+
+        .tree-line {
+            border-left: 1px dashed #4b5563;
+            margin-left: 0.5rem;
+            padding-left: 1rem;
+        }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(37, 37, 38, 0.93), rgba(30, 30, 30, 0.95));
+            border: 1px solid var(--panel-border);
+            backdrop-filter: blur(10px);
+        }
+
+        #json-display {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6">
+    <div class="max-w-6xl mx-auto glass-panel rounded-2xl shadow-2xl shadow-black/60 overflow-hidden">
+        <!-- Header & Controls -->
+        <div class="p-5 sm:p-6 border-b border-[#3c3c3c] bg-gradient-to-r from-[#2a2d2e] via-[#252526] to-[#1f1f1f] flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="shrink-0">
+                    <p class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide bg-sky-500/15 text-sky-300 border border-sky-500/30">Power Automate Helper</p>
+                    <h1 class="text-3xl sm:text-4xl font-bold text-slate-100 leading-tight">AutoExpresso</h1>
+                    <p class="text-sm text-slate-400">Parse JSON quickly and generate reliable Power Automate expressions.</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 w-full flex-wrap justify-end">
+                <!-- Power Automate action input -->
+                <div class="relative w-full sm:w-auto">
+                    <input type="text" id="pa-action-input" placeholder="PA Action e.g. outputs('Compose')" class="w-full sm:w-72 px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all duration-300 text-sm bg-[#1e1e1e] text-slate-100" title="Enter your action name to generate Power Automate expressions when copying" />
+                </div>
+                <label for="pa-wrap-expression" class="flex items-center gap-2 text-sm text-slate-300 select-none whitespace-nowrap">
+                    <input id="pa-wrap-expression" type="checkbox" class="h-4 w-4 rounded border-slate-500 bg-[#1e1e1e] text-sky-500 focus:ring-sky-500" />
+                    <span>Wrap copied value as <span class="font-mono">@{...}</span> (unchecked = plain expression)</span>
+                </label>
+                <!-- Search input -->
+                <div class="relative w-full sm:w-auto">
+                    <input type="text" id="search-input" placeholder="Search key or value..." class="w-full sm:w-64 px-4 py-2 rounded-lg border border-slate-600 bg-[#1e1e1e] text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 hidden transition-all duration-300 text-sm" />
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto justify-end">
+                    <label for="file-upload" class="cursor-pointer bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg shadow transition duration-200 whitespace-nowrap inline-block text-sm">
+                        Upload JSON
+                    </label>
+                    <input id="file-upload" type="file" accept=".json" class="hidden" />
+                    <button id="toggle-paste-btn" class="bg-[#3c3c3c] hover:bg-[#505050] text-white px-4 py-2 rounded-lg shadow transition duration-200 whitespace-nowrap inline-block text-sm">
+                        Paste Text
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paste Text Area (Hidden by default) -->
+        <div id="paste-area" class="hidden p-6 border-b border-[#3c3c3c] bg-[#1f1f1f] transition-all">
+            <textarea id="json-input-text" class="w-full h-40 p-3 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono text-sm bg-[#1e1e1e] text-slate-100" placeholder="Paste your JSON or Power Automate payload here..."></textarea>
+            <div class="mt-3 flex justify-end gap-3">
+                <button id="close-paste-btn" class="px-4 py-2 text-slate-300 hover:bg-[#2d2d30] rounded-lg transition duration-200">Cancel</button>
+                <button id="render-paste-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow transition duration-200">Render JSON</button>
+            </div>
+        </div>
+
+        <!-- Error Message Container -->
+        <div id="error-message" class="hidden bg-rose-500/15 border-l-4 border-rose-500 text-rose-200 p-4 m-6 rounded" role="alert">
+            <p class="font-bold">Error</p>
+            <p id="error-text">The provided content is not valid JSON.</p>
+        </div>
+
+        <!-- JSON Display Area -->
+        <div class="p-6 overflow-x-auto">
+            <div id="json-display" class="font-mono text-sm text-slate-100 bg-[#1e1e1e] p-4 rounded-xl min-h-[200px] border border-[#3c3c3c] shadow-inner shadow-black/30">
+                <span class="text-slate-500 italic">Upload a file or paste JSON to start.</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentJsonData = null;
+
+        // --- Helper functions ---
+
+        // Repair incomplete JSON (for example from Power Automate payloads)
+        function sanitizeJSON(rawText) {
+            let text = rawText;
+            
+            // 1. Wrap unquoted Power Automate expressions
+            // Match @{...} or @function(...) patterns
+            text = text.replace(/(:\s*)(@\{[^}]+\}|@[a-zA-Z0-9_().]+)/g, '$1"$2"');
+            
+            // 2. Remove trailing commas before ] or }
+            text = text.replace(/,\s*([\]}])/g, '$1');
+            
+            return text;
+        }
+
+        // Prevent XSS by escaping HTML entities
+        function escapeHTML(str) {
+            return str === null ? 'null' : str.toString().replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        function highlightText(text, query) {
+            const escapedText = escapeHTML(text);
+            if (!query) return { html: escapedText, matched: false };
+            const regex = new RegExp(`(${escapeHTML(query)})`, 'gi');
+            const highlighted = escapedText.replace(regex, '<mark class="bg-yellow-300 text-black rounded px-1">$1</mark>');
+            return { html: highlighted, matched: highlighted !== escapedText };
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showError(message) {
+            const errorContainer = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            errorText.textContent = message;
+            errorContainer.classList.remove('hidden');
+        }
+
+        function hideError() {
+            document.getElementById('error-message').classList.add('hidden');
+        }
+
+        // --- Parse and render ---
+
+        function processAndDisplay(rawText) {
+            try {
+                // Sanitize text before parsing
+                const cleanText = sanitizeJSON(rawText);
+                currentJsonData = JSON.parse(cleanText);
+                
+                const searchInput = document.getElementById('search-input');
+                searchInput.classList.remove('hidden');
+                searchInput.value = ''; 
+                
+                displayJSON(currentJsonData);
+                hideError();
+                document.getElementById('paste-area').classList.add('hidden');
+            } catch (error) {
+                // Show parser details to make malformed input easier to diagnose
+                showError(`Unable to parse JSON: ${error.message}`);
+                document.getElementById('json-display').innerHTML = '<span class="text-slate-500 italic">No data</span>';
+                currentJsonData = null;
+                document.getElementById('search-input').classList.add('hidden');
+            }
+        }
+
+        // --- Event listeners ---
+
+        // 1. File upload handler
+        document.getElementById('file-upload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                processAndDisplay(e.target.result);
+            };
+            reader.readAsText(file);
+            // Clear input so the same file can be uploaded again
+            event.target.value = '';
+        });
+
+        // 2. Paste section handlers
+        const pasteArea = document.getElementById('paste-area');
+        const jsonInputText = document.getElementById('json-input-text');
+
+        document.getElementById('toggle-paste-btn').addEventListener('click', () => {
+            pasteArea.classList.toggle('hidden');
+            if (!pasteArea.classList.contains('hidden')) jsonInputText.focus();
+        });
+
+        document.getElementById('close-paste-btn').addEventListener('click', () => {
+            pasteArea.classList.add('hidden');
+        });
+
+        document.getElementById('render-paste-btn').addEventListener('click', () => {
+            const rawText = jsonInputText.value.trim();
+            if (rawText) processAndDisplay(rawText);
+        });
+
+        // 3. Search input handler
+        document.getElementById('search-input').addEventListener('input', function(event) {
+            if (currentJsonData) displayJSON(currentJsonData, event.target.value);
+        });
+
+        // --- DOM tree builder ---
+
+        function displayJSON(data, searchQuery = '') {
+            const displayContainer = document.getElementById('json-display');
+            displayContainer.innerHTML = ''; 
+            // Use an array path model for more accurate Power Automate expression generation
+            const { element } = buildTree("root", data, [], false, null, searchQuery.trim());
+            displayContainer.appendChild(element);
+        }
+
+        // Build tree recursively with full Power Automate path support
+        function buildTree(key, value, pathArray = [], isArrayItem = false, index = null, searchQuery = '') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'my-1 ml-4 relative group flex flex-wrap items-start';
+
+            let nodeMatched = false;
+            let childrenMatched = false;
+
+            // 1. Build current path as an array
+            let currentPathArray = [...pathArray];
+            if (key !== null && key !== "root") {
+                currentPathArray.push({ type: 'object', value: key });
+            } else if (isArrayItem && index !== null) {
+                currentPathArray.push({ type: 'array', value: index });
+            }
+
+            // Build default display path
+            let displayPath = currentPathArray.map((p, i) => {
+                if (p.type === 'array') return `[${p.value}]`;
+                if (i === 0) return p.value;
+                return `.${p.value}`;
+            }).join('');
+            if (!displayPath) displayPath = 'root';
+
+            // 2. Search matching checks
+            const keyDisplay = key !== null && key !== "root" ? key : '';
+            const keyHighlight = highlightText(keyDisplay, searchQuery);
+            if (keyHighlight.matched) nodeMatched = true;
+
+            const valHighlight = typeof value !== 'object' || value === null 
+                ? highlightText(value, searchQuery) 
+                : { html: '', matched: false };
+            if (valHighlight.matched) nodeMatched = true;
+
+            const toggleBtnHtml = typeof value === 'object' && value !== null 
+                ? `<span class="toggle-btn inline-block w-4 cursor-pointer text-slate-500 hover:text-sky-300 select-none text-xs mr-1 transition-transform" style="transform: rotate(0deg);">▼</span>` 
+                : `<span class="inline-block w-4 mr-1"></span>`;
+
+            let prefixText = '';
+            if (isArrayItem && index !== null) {
+                prefixText = `<span class="text-sky-300 font-bold bg-sky-500/20 px-1 rounded mr-1">[${index}]</span><span class="text-slate-400 mr-2">:</span>`;
+            } else if (key !== null && key !== "root") {
+                prefixText = `<span class="text-violet-300 font-semibold">"${searchQuery ? keyHighlight.html : escapeHTML(key)}"</span><span class="text-slate-400 mx-2">:</span>`;
+            }
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'flex-1 min-w-0 flex items-start';
+            
+            const copyBtn = document.createElement('button');
+            // Keep copy icon in a fixed-width leading column
+            copyBtn.className = 'mr-2 text-slate-500 hover:text-sky-300 opacity-0 group-hover:opacity-100 transition-opacity focus:outline-none flex-shrink-0 mt-1 cursor-pointer w-4 flex items-center justify-center';
+            copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+            
+            // Compute copy text from the latest state at hover/click time
+            const getFinalCopyText = () => {
+                const paBase = document.getElementById('pa-action-input').value.trim();
+                const wrapAsExpression = document.getElementById('pa-wrap-expression').checked;
+                if (!paBase) return displayPath; // Fall back to plain path when base action is empty
+
+                if (currentPathArray.length === 0) {
+                    return wrapAsExpression ? `@{${paBase}}` : paBase;
+                }
+
+                // Convert path segments to Power Automate format
+                let paSuffix = currentPathArray.map(p => {
+                    if (p.type === 'array') return `?[${p.value}]`;
+                    // Escape single quotes in object keys, e.g. O'Connor -> O''Connor
+                    const escapedKey = p.value.toString().replace(/'/g, "''");
+                    return `?['${escapedKey}']`;
+                }).join('');
+                
+                const paExpression = paBase + paSuffix;
+                return wrapAsExpression ? `@{${paExpression}}` : paExpression;
+            };
+
+            // Update tooltip text before click
+            copyBtn.addEventListener('mouseenter', () => {
+                const isPA = document.getElementById('pa-action-input').value.trim() !== '';
+                copyBtn.title = (isPA ? 'Copy PA expression: ' : 'Copy path: ') + getFinalCopyText();
+            });
+
+            // Copy action
+            copyBtn.onclick = (e) => {
+                e.stopPropagation();
+                copyToClipboard(getFinalCopyText());
+                copyBtn.classList.add('text-green-500');
+                setTimeout(() => copyBtn.classList.remove('text-green-500'), 1000);
+            };
+
+            // 6. Render by value type
+            if (value === null) {
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-500 italic">${searchQuery ? valHighlight.html : 'null'}</span>`;
+                // Append copy button first so it stays in the leading position
+                wrapper.appendChild(copyBtn);
+                wrapper.appendChild(contentDiv);
+            } else if (Array.isArray(value)) {
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">[</span> <span class="text-xs text-slate-500 ml-1">// ${value.length} items</span>`;
+                wrapper.appendChild(copyBtn);
+                wrapper.appendChild(contentDiv);
+                
+                const childrenWrapper = document.createElement('div');
+                childrenWrapper.className = 'tree-line w-full ml-4'; 
+                
+                value.forEach((item, idx) => {
+                    const childResult = buildTree(null, item, currentPathArray, true, idx, searchQuery);
+                    childrenWrapper.appendChild(childResult.element);
+                    if (childResult.hasMatch) childrenMatched = true;
+                });
+                
+                const closeBracket = document.createElement('div');
+                closeBracket.className = 'w-full ml-4';
+                closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span><span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">]</span>`;
+                
+                wrapper.appendChild(childrenWrapper);
+                wrapper.appendChild(closeBracket);
+                
+                const setupToggle = () => {
+                    const isHidden = childrenWrapper.classList.toggle('hidden');
+                    closeBracket.classList.toggle('hidden');
+                    const tBtn = contentDiv.querySelector('.toggle-btn');
+                    if (tBtn) tBtn.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+                };
+                
+                contentDiv.querySelector('.toggle-btn')?.addEventListener('click', setupToggle);
+                contentDiv.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
+                closeBracket.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
+
+                if (searchQuery && !nodeMatched && !childrenMatched) setupToggle();
+
+            } else if (typeof value === 'object') {
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">{</span>`;
+                wrapper.appendChild(copyBtn);
+                wrapper.appendChild(contentDiv);
+                
+                const childrenWrapper = document.createElement('div');
+                childrenWrapper.className = 'tree-line w-full ml-4';
+                
+                for (const k in value) {
+                    const childResult = buildTree(k, value[k], currentPathArray, false, null, searchQuery);
+                    childrenWrapper.appendChild(childResult.element);
+                    if (childResult.hasMatch) childrenMatched = true;
+                }
+                
+                const closeBracket = document.createElement('div');
+                closeBracket.className = 'w-full ml-4';
+                closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span><span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">}</span>`;
+                
+                wrapper.appendChild(childrenWrapper);
+                wrapper.appendChild(closeBracket);
+                
+                const setupToggle = () => {
+                    const isHidden = childrenWrapper.classList.toggle('hidden');
+                    closeBracket.classList.toggle('hidden');
+                    const tBtn = contentDiv.querySelector('.toggle-btn');
+                    if (tBtn) tBtn.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+                };
+                
+                contentDiv.querySelector('.toggle-btn')?.addEventListener('click', setupToggle);
+                contentDiv.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
+                closeBracket.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
+
+                if (searchQuery && !nodeMatched && !childrenMatched) setupToggle();
+
+            } else {
+                let valClass = '';
+                if (typeof value === 'string') valClass = 'text-emerald-300';
+                else if (typeof value === 'number') valClass = 'text-amber-300';
+                else if (typeof value === 'boolean') valClass = 'text-rose-300 font-semibold';
+                
+                const displayVal = typeof value === 'string' 
+                    ? `"${searchQuery ? valHighlight.html : escapeHTML(value)}"` 
+                    : (searchQuery ? valHighlight.html : escapeHTML(value));
+                
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="${valClass} break-all">${displayVal}</span>`;
+                wrapper.appendChild(copyBtn);
+                wrapper.appendChild(contentDiv);
+            }
+
+            return { element: wrapper, hasMatch: nodeMatched || childrenMatched };
+        }
+    </script>
+</body>
+</html>
