@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/AutoExpresso.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/AutoExpresso.html"
+    }
+  ]
+}
