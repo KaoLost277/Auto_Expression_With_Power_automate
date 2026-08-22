@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -15,10 +15,27 @@
                     fontFamily: {
                         sans: ['Inter', 'system-ui', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'monospace']
+                    },
+                    boxShadow: {
+                        'xs': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
                     }
                 }
             }
         }
+    </script>
+    <!-- Early Theme Detection to Prevent Flash -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('autoexpresso_theme');
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) { }
+        })();
     </script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,16 +45,28 @@
         rel="stylesheet">
     <style>
         :root {
+            --bg-body: #f8fafc;
+            --bg-panel: #ffffff;
+            --bg-surface: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+        }
+
+        html.dark {
             --bg-body: #0d1117;
             --bg-panel: #161b22;
             --bg-surface: #21262d;
             --border-color: #30363d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
         }
 
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-body);
-            color: #c9d1d9;
+            color: var(--text-primary);
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         /* Subtle Minimal Scrollbar */
@@ -47,20 +76,24 @@
         }
 
         ::-webkit-scrollbar-track {
-            background: #0d1117;
+            background: var(--bg-body);
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #30363d;
+            background: var(--border-color);
             border-radius: 3px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb:hover {
             background: #484f58;
         }
 
         .tree-line {
-            border-left: 1px solid #30363d;
+            border-left: 1px solid var(--border-color);
             margin-left: 0.5rem;
             padding-left: 0.75rem;
         }
@@ -71,10 +104,19 @@
         }
 
         .node-row:hover {
+            background-color: rgba(148, 163, 184, 0.12);
+        }
+
+        html.dark .node-row:hover {
             background-color: #1f242c;
         }
 
         .node-row.selected {
+            background-color: #e0f2fe;
+            outline: 1px solid #0284c7;
+        }
+
+        html.dark .node-row.selected {
             background-color: #212836;
             outline: 1px solid #388bfd;
         }
@@ -85,15 +127,15 @@
     </style>
 </head>
 
-<body class="min-h-screen flex flex-col antialiased selection:bg-sky-900 selection:text-sky-100">
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white dark:selection:bg-sky-900 dark:selection:text-sky-100">
 
     <!-- Top Navigation Bar -->
-    <header class="bg-[#161b22] border-b border-[#30363d] sticky top-0 z-40 px-4 lg:px-8 py-3">
+    <header class="bg-white/95 dark:bg-[#161b22]/95 border-b border-slate-200 dark:border-[#30363d] backdrop-blur sticky top-0 z-40 px-4 lg:px-8 py-3 shadow-xs">
         <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-4">
             <!-- Brand -->
             <div class="flex items-center gap-3">
                 <div
-                    class="w-8 h-8 rounded-lg bg-[#21262d] border border-[#30363d] flex items-center justify-center text-sky-400">
+                    class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-[#21262d] border border-sky-200 dark:border-[#30363d] flex items-center justify-center text-sky-600 dark:text-sky-400 shadow-xs">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
@@ -101,31 +143,47 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="text-sm font-semibold tracking-tight text-white">AutoExpresso</h1>
+                        <h1 class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">AutoExpresso</h1>
                         <span
-                            class="px-1.5 py-0.5 text-[10px] font-mono bg-[#21262d] text-slate-400 border border-[#30363d] rounded">v2.0</span>
+                            class="px-1.5 py-0.5 text-[10px] font-mono bg-slate-100 dark:bg-[#21262d] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#30363d] rounded">v2.0</span>
                     </div>
-                    <p class="text-xs text-slate-400 hidden sm:block">Power Automate JSON Expression Studio</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Power Automate JSON Expression Studio</p>
                 </div>
             </div>
 
-            <!-- Quick Global Action Buttons -->
+            <!-- Quick Global Action Buttons & Theme Switcher -->
             <div class="flex items-center gap-2">
                 <button id="quick-sample-btn"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition cursor-pointer">
-                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#21262d] hover:bg-slate-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition shadow-xs cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-sky-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     <span>Load Sample JSON</span>
                 </button>
                 <button id="quick-clear-btn"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-rose-300 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 bg-white dark:bg-[#21262d] hover:bg-rose-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition shadow-xs cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
                     <span class="hidden sm:inline">Clear</span>
+                </button>
+
+                <!-- Day/Night Mode Toggle Button -->
+                <button id="theme-toggle-btn" type="button" aria-label="Toggle Day/Night Mode"
+                    class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] text-slate-600 dark:text-slate-300 transition shadow-xs cursor-pointer"
+                    title="Toggle Day / Night Mode">
+                    <!-- Sun Icon (Shown in Dark Mode) -->
+                    <svg id="theme-sun-icon" class="w-4 h-4 hidden dark:block text-amber-400 transition-transform duration-200 hover:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <!-- Moon Icon (Shown in Light Mode) -->
+                    <svg id="theme-moon-icon" class="w-4 h-4 block dark:hidden text-slate-700 transition-transform duration-200 hover:-rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
                 </button>
             </div>
         </div>
@@ -138,58 +196,58 @@
         <section class="lg:col-span-5 flex flex-col gap-5">
 
             <!-- Card 1: Power Automate Base Action Configuration -->
-            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-4 shadow-sm flex flex-col gap-3">
+            <div class="bg-white dark:bg-[#161b22] border border-slate-200/90 dark:border-[#30363d] rounded-xl p-4 shadow-sm flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <label for="pa-action-input"
-                        class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                         </svg>
                         Power Automate Action
                     </label>
-                    <span class="text-[11px] text-slate-400">Target Prefix</span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Target Prefix</span>
                 </div>
 
                 <!-- Input Box -->
                 <div>
                     <input type="text" id="pa-action-input" value="body('Get_items')?['value']"
                         placeholder="e.g. outputs('Compose') or body('Get_items')"
-                        class="w-full px-3 py-2 bg-[#0d1117] border border-[#30363d] rounded-md font-mono text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
+                        class="w-full px-3 py-2 bg-slate-50 dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] rounded-md font-mono text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition"
                         title="Enter your action name to generate Power Automate expressions when copying" />
                 </div>
 
                 <!-- Quick Action Chips -->
                 <div class="space-y-1.5">
-                    <span class="text-[11px] text-slate-400 font-medium">Quick Presets:</span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Quick Presets:</span>
                     <div class="flex flex-wrap gap-1.5">
                         <button type="button"
-                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] dark:text-slate-300 dark:hover:text-white dark:border-[#30363d] cursor-pointer transition shadow-xs"
                             data-preset="body('Get_items')?['value']">
                             body('Get_items')
                         </button>
                         <button type="button"
-                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] dark:text-slate-300 dark:hover:text-white dark:border-[#30363d] cursor-pointer transition shadow-xs"
                             data-preset="outputs('Compose')">
                             outputs('Compose')
                         </button>
                         <button type="button"
-                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] dark:text-slate-300 dark:hover:text-white dark:border-[#30363d] cursor-pointer transition shadow-xs"
                             data-preset="triggerOutputs()?['body']">
                             triggerOutputs()
                         </button>
                         <button type="button"
-                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] dark:text-slate-300 dark:hover:text-white dark:border-[#30363d] cursor-pointer transition shadow-xs"
                             data-preset="items('Apply_to_each')">
                             items('Apply_to_each')
                         </button>
                         <button type="button"
-                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] dark:text-slate-300 dark:hover:text-white dark:border-[#30363d] cursor-pointer transition shadow-xs"
                             data-preset="body('HTTP_Request')">
                             body('HTTP_Request')
                         </button>
                         <button type="button"
-                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-400 hover:text-slate-200 border border-[#30363d] cursor-pointer"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 border border-slate-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] dark:text-slate-400 dark:hover:text-slate-200 dark:border-[#30363d] cursor-pointer transition shadow-xs"
                             data-preset="">
                             (Plain Path)
                         </button>
@@ -197,23 +255,23 @@
                 </div>
 
                 <!-- Wrapper Switcher -->
-                <div class="pt-2 border-t border-[#30363d] flex items-center justify-between">
+                <div class="pt-2 border-t border-slate-200 dark:border-[#30363d] flex items-center justify-between">
                     <label for="pa-wrap-expression" class="flex items-center gap-2 cursor-pointer select-none">
                         <input id="pa-wrap-expression" type="checkbox" checked
-                            class="w-4 h-4 rounded border-[#30363d] bg-[#0d1117] text-sky-600 focus:ring-sky-500 focus:ring-offset-0" />
-                        <span class="text-xs text-slate-300">Wrap with <span
-                                class="font-mono text-sky-400 font-semibold">@{...}</span></span>
+                            class="w-4 h-4 rounded border-slate-300 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] text-sky-600 focus:ring-sky-500 focus:ring-offset-0" />
+                        <span class="text-xs text-slate-700 dark:text-slate-300">Wrap with <span
+                                class="font-mono text-sky-600 dark:text-sky-400 font-semibold">@{...}</span></span>
                     </label>
-                    <span class="text-[11px] text-slate-400">Flow Action format</span>
+                    <span class="text-[11px] text-slate-500 dark:text-slate-400">Flow Action format</span>
                 </div>
             </div>
 
             <!-- Card 2: JSON Input, Drag & Drop & Editor -->
-            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-4 shadow-sm flex flex-col gap-3">
+            <div class="bg-white dark:bg-[#161b22] border border-slate-200/90 dark:border-[#30363d] rounded-xl p-4 shadow-sm flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <span
-                        class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
@@ -224,8 +282,8 @@
                     <div>
                         <input id="file-upload" type="file" accept=".json,.txt" class="hidden" />
                         <label for="file-upload"
-                            class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#21262d] hover:bg-[#30363d] text-xs text-slate-300 border border-[#30363d] transition font-medium">
-                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor"
+                            class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white dark:bg-[#21262d] hover:bg-slate-50 dark:hover:bg-[#30363d] text-xs text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-[#30363d] transition font-medium shadow-xs">
+                            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -236,13 +294,13 @@
                 </div>
 
                 <!-- Dropzone Textarea -->
-                <div id="drop-zone" class="relative border border-[#30363d] rounded-md bg-[#0d1117]">
+                <div id="drop-zone" class="relative border border-slate-200 dark:border-[#30363d] rounded-md bg-slate-50 dark:bg-[#0d1117] focus-within:ring-2 focus-within:ring-sky-500/20 focus-within:border-sky-500 transition">
                     <textarea id="json-input-text" rows="12"
-                        class="w-full p-3 bg-transparent border-0 rounded-md focus:outline-none font-mono text-xs text-slate-200 placeholder-slate-600 resize-y leading-relaxed"
+                        class="w-full p-3 bg-transparent border-0 rounded-md focus:outline-none font-mono text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 resize-y leading-relaxed"
                         placeholder="Paste JSON or Power Automate payload here..."></textarea>
 
                     <div id="drop-hint"
-                        class="hidden absolute inset-0 bg-[#161b22]/95 border-2 border-sky-500 rounded-md flex flex-col items-center justify-center pointer-events-none text-sky-300">
+                        class="hidden absolute inset-0 bg-white/95 dark:bg-[#161b22]/95 border-2 border-sky-500 rounded-md flex flex-col items-center justify-center pointer-events-none text-sky-600 dark:text-sky-300 shadow-md">
                         <p class="font-medium text-xs">Drop JSON file to parse</p>
                     </div>
                 </div>
@@ -251,17 +309,17 @@
                 <div class="flex items-center justify-between flex-wrap gap-2">
                     <div class="flex items-center gap-1.5">
                         <button id="prettify-btn" type="button"
-                            class="px-2.5 py-1.5 text-xs text-slate-300 hover:text-white bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition font-medium cursor-pointer">
+                            class="px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition font-medium shadow-xs cursor-pointer">
                             Format JSON
                         </button>
                         <button id="clear-editor-btn" type="button"
-                            class="px-2.5 py-1.5 text-xs text-slate-400 hover:text-rose-300 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition cursor-pointer">
+                            class="px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 bg-white dark:bg-[#21262d] hover:bg-rose-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition shadow-xs cursor-pointer">
                             Clear
                         </button>
                     </div>
 
                     <button id="render-paste-btn" type="button"
-                        class="inline-flex items-center gap-2 px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs rounded-md transition cursor-pointer">
+                        class="inline-flex items-center gap-2 px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs rounded-md transition shadow-xs hover:shadow cursor-pointer">
                         Render JSON Tree
                     </button>
                 </div>
@@ -273,16 +331,16 @@
 
                 <!-- Error Container -->
                 <div id="error-message"
-                    class="hidden bg-rose-950/30 border border-rose-800 text-rose-300 p-3 rounded-md text-xs flex items-start gap-2"
+                    class="hidden bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 p-3 rounded-md text-xs flex items-start gap-2"
                     role="alert">
-                    <svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor"
+                    <svg class="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div>
-                        <p class="font-semibold text-rose-200">Invalid JSON Structure</p>
-                        <p id="error-text" class="text-rose-300/90 mt-0.5 font-mono text-[11px] break-all">Unable to
+                        <p class="font-semibold text-rose-800 dark:text-rose-200">Invalid JSON Structure</p>
+                        <p id="error-text" class="text-rose-600 dark:text-rose-300/90 mt-0.5 font-mono text-[11px] break-all">Unable to
                             parse payload.</p>
                     </div>
                 </div>
@@ -293,25 +351,25 @@
         <section class="lg:col-span-7 flex flex-col gap-4">
 
             <!-- Tree Container Panel -->
-            <div class="bg-[#161b22] border border-[#30363d] rounded-xl overflow-hidden flex flex-col shadow-sm">
+            <div class="bg-white dark:bg-[#161b22] border border-slate-200/90 dark:border-[#30363d] rounded-xl overflow-hidden flex flex-col shadow-sm">
 
                 <!-- Tree Toolbar Header -->
                 <div
-                    class="p-3 bg-[#161b22] border-b border-[#30363d] flex flex-wrap items-center justify-between gap-3">
+                    class="p-3 bg-white dark:bg-[#161b22] border-b border-slate-200 dark:border-[#30363d] flex flex-wrap items-center justify-between gap-3">
 
                     <!-- Search Box -->
                     <div class="relative flex-1 min-w-[200px]">
                         <div
-                            class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-500">
+                            class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </div>
                         <input type="text" id="search-input" placeholder="Filter key, value, or index..."
-                            class="w-full pl-8 pr-7 py-1.5 bg-[#0d1117] border border-[#30363d] rounded-md text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition font-mono" />
+                            class="w-full pl-8 pr-7 py-1.5 bg-slate-50 dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] rounded-md text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-mono" />
                         <button id="clear-search-btn"
-                            class="hidden absolute inset-y-0 right-0 pr-2 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer">
+                            class="hidden absolute inset-y-0 right-0 pr-2 flex items-center text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M6 18L18 6M6 6l12 12" />
@@ -322,18 +380,18 @@
                     <!-- Controls: Search Counter + Expand/Collapse Buttons -->
                     <div class="flex items-center gap-2">
                         <span id="search-counter"
-                            class="hidden px-2 py-0.5 text-[11px] font-mono font-medium bg-[#21262d] text-amber-300 border border-[#30363d] rounded">
+                            class="hidden px-2 py-0.5 text-[11px] font-mono font-medium bg-amber-50 dark:bg-[#21262d] text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-[#30363d] rounded">
                             0 matches
                         </span>
 
-                        <div class="inline-flex rounded-md border border-[#30363d] bg-[#0d1117] p-0.5">
+                        <div class="inline-flex rounded-md border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] p-0.5">
                             <button id="expand-all-btn" type="button"
-                                class="px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white hover:bg-[#21262d] rounded transition cursor-pointer"
+                                class="px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#21262d] rounded transition cursor-pointer shadow-xs"
                                 title="Expand All Nodes">
                                 Expand All
                             </button>
                             <button id="collapse-all-btn" type="button"
-                                class="px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white hover:bg-[#21262d] rounded transition cursor-pointer"
+                                class="px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-[#21262d] rounded transition cursor-pointer shadow-xs"
                                 title="Collapse All Nodes">
                                 Collapse All
                             </button>
@@ -342,38 +400,38 @@
                 </div>
 
                 <!-- Tree View Scroll Area -->
-                <div class="p-4 overflow-x-auto min-h-[420px] max-h-[640px] bg-[#0d1117]">
-                    <div id="json-display" class="font-mono text-xs text-slate-200">
-                        <div class="py-16 text-center text-slate-500">
-                            <p class="font-medium text-slate-400 text-sm">No JSON Payload Loaded</p>
-                            <p class="text-xs text-slate-500 mt-1">Paste JSON data on the left or click "Load Sample
+                <div class="p-4 overflow-x-auto min-h-[420px] max-h-[640px] bg-slate-50/50 dark:bg-[#0d1117]">
+                    <div id="json-display" class="font-mono text-xs text-slate-800 dark:text-slate-200">
+                        <div class="py-16 text-center text-slate-400 dark:text-slate-500">
+                            <p class="font-medium text-slate-600 dark:text-slate-400 text-sm">No JSON Payload Loaded</p>
+                            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Paste JSON data on the left or click "Load Sample
                                 JSON".</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Live Expression Inspector Bar (Bottom Deck) -->
-                <div id="inspector-bar" class="p-3.5 bg-[#161b22] border-t border-[#30363d] flex flex-col gap-2">
+                <div id="inspector-bar" class="p-3.5 bg-white dark:bg-[#161b22] border-t border-slate-200 dark:border-[#30363d] flex flex-col gap-2.5">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Live
                                 Expression Inspector</span>
                         </div>
                         <div id="inspector-type-badge"
-                            class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold bg-[#21262d] text-slate-400 border border-[#30363d]">
+                            class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold bg-slate-100 dark:bg-[#21262d] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#30363d]">
                             Root Node
                         </div>
                     </div>
 
                     <!-- Computed Formula Bar -->
-                    <div class="flex items-center gap-2 bg-[#0d1117] p-2 rounded-md border border-[#30363d]">
-                        <span class="text-slate-500 font-mono text-xs shrink-0 select-none pl-1">fx:</span>
+                    <div class="flex items-center gap-2 bg-slate-50 dark:bg-[#0d1117] p-2 rounded-md border border-slate-200 dark:border-[#30363d]">
+                        <span class="text-slate-400 dark:text-slate-500 font-mono text-xs shrink-0 select-none pl-1">fx:</span>
                         <input type="text" id="inspector-formula" readonly
                             value="Select any key or value in the tree..."
-                            class="w-full bg-transparent font-mono text-xs text-sky-300 font-medium focus:outline-none truncate" />
+                            class="w-full bg-transparent font-mono text-xs text-sky-700 dark:text-sky-300 font-semibold focus:outline-none truncate" />
                         <button id="inspector-copy-btn" type="button"
-                            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded transition shrink-0 cursor-pointer"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded transition shadow-xs hover:shadow shrink-0 cursor-pointer"
                             title="Copy Power Automate Expression">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -384,14 +442,14 @@
                     </div>
 
                     <!-- Breadcrumb Path Details -->
-                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                         <div class="flex items-center gap-1 overflow-hidden truncate">
-                            <span class="text-slate-500">Path:</span>
-                            <code id="inspector-path" class="text-slate-300 font-mono truncate">root</code>
+                            <span class="text-slate-400 dark:text-slate-500">Path:</span>
+                            <code id="inspector-path" class="text-slate-700 dark:text-slate-300 font-mono truncate font-medium">root</code>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <button id="copy-plain-path-btn"
-                                class="text-slate-400 hover:text-sky-300 underline underline-offset-2 transition cursor-pointer">
+                                class="text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 underline underline-offset-2 transition cursor-pointer font-medium">
                                 Copy Plain Path
                             </button>
                         </div>
@@ -404,20 +462,20 @@
 
     <!-- Floating Toast Notification -->
     <div id="toast"
-        class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2.5 px-3.5 py-2.5 bg-[#161b22] text-slate-100 border border-[#30363d] rounded-lg shadow-lg max-w-md">
-        <div class="w-5 h-5 rounded bg-emerald-950 text-emerald-400 flex items-center justify-center shrink-0">
+        class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2.5 px-3.5 py-2.5 bg-white dark:bg-[#161b22] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#30363d] rounded-lg shadow-xl max-w-md">
+        <div class="w-5 h-5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
         </div>
         <div class="min-w-0">
-            <p class="text-xs font-medium text-white">Copied to Clipboard</p>
-            <p id="toast-message" class="text-[11px] font-mono text-slate-400 truncate max-w-[280px]">
+            <p class="text-xs font-semibold text-slate-900 dark:text-white">Copied to Clipboard</p>
+            <p id="toast-message" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[280px]">
                 body('Get_items')?['value']</p>
         </div>
     </div>
 
-    <!-- Power Automate JSON Logic & Interaction Engine -->
+    <!-- Power Automate JSON Logic & Theme Interaction Engine -->
     <script>
         const SAMPLE_JSON = {
             "statusCode": 200,
@@ -475,6 +533,21 @@
         let selectedNodeInfo = null;
         let toastTimeout = null;
 
+        // --- Theme Switcher Logic ---
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            try {
+                localStorage.setItem('autoexpresso_theme', isDark ? 'dark' : 'light');
+            } catch (e) { }
+
+            // Re-apply inspector type badge colors if selected
+            if (selectedNodeInfo) {
+                updateInspector(selectedNodeInfo);
+            }
+        }
+
         // --- Core Helper Functions ---
 
         function sanitizeJSON(rawText) {
@@ -500,7 +573,7 @@
             const escapedText = escapeHTML(text);
             if (!query) return { html: escapedText, matched: false };
             const regex = new RegExp(`(${escapeHTML(query)})`, 'gi');
-            const highlighted = escapedText.replace(regex, '<mark class="bg-amber-400 text-slate-950 font-medium rounded px-0.5">$1</mark>');
+            const highlighted = escapedText.replace(regex, '<mark class="bg-amber-200 dark:bg-amber-400 text-slate-900 dark:text-slate-950 font-medium rounded px-0.5">$1</mark>');
             return { html: highlighted, matched: highlighted !== escapedText };
         }
 
@@ -592,12 +665,19 @@
             const badge = document.getElementById('inspector-type-badge');
             badge.textContent = nodeInfo.type;
 
-            if (nodeInfo.type === 'string') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-emerald-400 border border-[#30363d]';
-            else if (nodeInfo.type === 'number') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-amber-400 border border-[#30363d]';
-            else if (nodeInfo.type === 'boolean') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-pink-400 border border-[#30363d]';
-            else if (nodeInfo.type === 'array') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-sky-400 border border-[#30363d]';
-            else if (nodeInfo.type === 'object') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-indigo-400 border border-[#30363d]';
-            else badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-slate-400 border border-[#30363d]';
+            if (nodeInfo.type === 'string') {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-emerald-50 dark:bg-[#21262d] text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-[#30363d]';
+            } else if (nodeInfo.type === 'number') {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-amber-50 dark:bg-[#21262d] text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-[#30363d]';
+            } else if (nodeInfo.type === 'boolean') {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-pink-50 dark:bg-[#21262d] text-pink-700 dark:text-pink-400 border border-pink-200 dark:border-[#30363d]';
+            } else if (nodeInfo.type === 'array') {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-sky-50 dark:bg-[#21262d] text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-[#30363d]';
+            } else if (nodeInfo.type === 'object') {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-indigo-50 dark:bg-[#21262d] text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-[#30363d]';
+            } else {
+                badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-slate-100 dark:bg-[#21262d] text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-[#30363d]';
+            }
 
             document.querySelectorAll('.node-row.selected').forEach(el => el.classList.remove('selected'));
             if (nodeInfo.element) {
@@ -630,9 +710,9 @@
             } catch (error) {
                 showError(`JSON Parse Error: ${error.message}`);
                 document.getElementById('json-display').innerHTML = `
-                    <div class="py-12 text-center text-rose-400 font-mono text-xs">
+                    <div class="py-12 text-center text-rose-600 dark:text-rose-400 font-mono text-xs">
                         <p class="font-semibold">Unable to parse JSON</p>
-                        <p class="text-slate-400 mt-1">${escapeHTML(error.message)}</p>
+                        <p class="text-slate-500 dark:text-slate-400 mt-1">${escapeHTML(error.message)}</p>
                     </div>
                 `;
                 currentJsonData = null;
@@ -692,16 +772,16 @@
 
             const isCollapsible = typeof value === 'object' && value !== null;
             const toggleBtnHtml = isCollapsible
-                ? `<button type="button" class="toggle-btn w-4 h-4 flex items-center justify-center text-slate-500 hover:text-sky-400 cursor-pointer select-none transition-transform duration-150 mr-1 shrink-0" style="transform: rotate(0deg);">
+                ? `<button type="button" class="toggle-btn w-4 h-4 flex items-center justify-center text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 cursor-pointer select-none transition-transform duration-150 mr-1 shrink-0" style="transform: rotate(0deg);">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                    </button>`
                 : `<span class="inline-block w-4 h-4 mr-1 shrink-0"></span>`;
 
             let prefixText = '';
             if (isArrayItem && index !== null) {
-                prefixText = `<span class="text-sky-400 font-medium bg-[#21262d] px-1 py-0.2 rounded text-[11px] mr-1.5 select-none">[${index}]</span><span class="text-slate-500 mr-1.5">:</span>`;
+                prefixText = `<span class="text-sky-700 dark:text-sky-400 font-medium bg-sky-50 dark:bg-[#21262d] border border-sky-200 dark:border-[#30363d] px-1 py-0.2 rounded text-[11px] mr-1.5 select-none">[${index}]</span><span class="text-slate-400 dark:text-slate-500 mr-1.5">:</span>`;
             } else if (key !== null && key !== "root") {
-                prefixText = `<span class="text-indigo-300 font-medium font-mono hover:text-indigo-200">"${searchQuery ? keyHighlight.html : escapeHTML(key)}"</span><span class="text-slate-500 mx-1.5">:</span>`;
+                prefixText = `<span class="text-indigo-700 dark:text-indigo-300 font-medium font-mono hover:text-indigo-900 dark:hover:text-indigo-200">"${searchQuery ? keyHighlight.html : escapeHTML(key)}"</span><span class="text-slate-400 dark:text-slate-500 mx-1.5">:</span>`;
             }
 
             const rowDiv = document.createElement('div');
@@ -709,7 +789,7 @@
 
             const inlineCopyBtn = document.createElement('button');
             inlineCopyBtn.type = 'button';
-            inlineCopyBtn.className = 'opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-sky-300 hover:bg-[#21262d] rounded transition mr-1 shrink-0 cursor-pointer';
+            inlineCopyBtn.className = 'opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-200 dark:hover:bg-[#21262d] rounded transition mr-1 shrink-0 cursor-pointer';
             inlineCopyBtn.title = 'Copy PA Expression';
             inlineCopyBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
 
@@ -737,13 +817,13 @@
             contentDiv.className = 'flex-1 min-w-0 flex items-center flex-wrap';
 
             if (value === null) {
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-500 italic font-mono">${searchQuery ? valHighlight.html : 'null'}</span>`;
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-400 dark:text-slate-500 italic font-mono">${searchQuery ? valHighlight.html : 'null'}</span>`;
                 rowDiv.appendChild(inlineCopyBtn);
                 rowDiv.appendChild(contentDiv);
                 wrapper.appendChild(rowDiv);
 
             } else if (Array.isArray(value)) {
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-300 font-medium hover:text-sky-300 bracket-btn cursor-pointer">[</span> <span class="text-[11px] text-slate-500 font-normal ml-1.5 select-none">// ${value.length} items</span>`;
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">[</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${value.length} items</span>`;
                 rowDiv.appendChild(inlineCopyBtn);
                 rowDiv.appendChild(contentDiv);
                 wrapper.appendChild(rowDiv);
@@ -758,7 +838,7 @@
                 });
 
                 const closeBracket = document.createElement('div');
-                closeBracket.className = 'w-full ml-3 text-slate-400 font-medium hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
+                closeBracket.className = 'w-full ml-3 text-slate-600 dark:text-slate-400 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
                 closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span>]`;
 
                 wrapper.appendChild(childrenWrapper);
@@ -780,7 +860,7 @@
 
             } else if (typeof value === 'object') {
                 const keysCount = Object.keys(value).length;
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-300 font-medium hover:text-sky-300 bracket-btn cursor-pointer">{</span> <span class="text-[11px] text-slate-500 font-normal ml-1.5 select-none">// ${keysCount} keys</span>`;
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">{</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${keysCount} keys</span>`;
                 rowDiv.appendChild(inlineCopyBtn);
                 rowDiv.appendChild(contentDiv);
                 wrapper.appendChild(rowDiv);
@@ -795,7 +875,7 @@
                 }
 
                 const closeBracket = document.createElement('div');
-                closeBracket.className = 'w-full ml-3 text-slate-400 font-medium hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
+                closeBracket.className = 'w-full ml-3 text-slate-600 dark:text-slate-400 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
                 closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span>}`;
 
                 wrapper.appendChild(childrenWrapper);
@@ -816,10 +896,10 @@
                 if (searchQuery && !nodeMatched && !childrenMatched) toggleTree();
 
             } else {
-                let valClass = '';
-                if (typeof value === 'string') valClass = 'text-emerald-400 font-mono';
-                else if (typeof value === 'number') valClass = 'text-amber-400 font-mono';
-                else if (typeof value === 'boolean') valClass = 'text-pink-400 font-mono';
+                let valClass = 'text-slate-700 dark:text-slate-300 font-mono';
+                if (typeof value === 'string') valClass = 'text-emerald-700 dark:text-emerald-400 font-mono font-medium';
+                else if (typeof value === 'number') valClass = 'text-amber-700 dark:text-amber-400 font-mono font-semibold';
+                else if (typeof value === 'boolean') valClass = 'text-pink-700 dark:text-pink-400 font-mono font-semibold';
 
                 const displayVal = typeof value === 'string'
                     ? `"${searchQuery ? valHighlight.html : escapeHTML(value)}"`
@@ -844,6 +924,12 @@
             const searchInput = document.getElementById('search-input');
             const dropZone = document.getElementById('drop-zone');
             const dropHint = document.getElementById('drop-hint');
+
+            // 0. Theme Toggle Button Listener
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', toggleTheme);
+            }
 
             // 1. Action Presets Click
             document.querySelectorAll('.action-chip').forEach(btn => {
@@ -898,9 +984,9 @@
             document.getElementById('quick-clear-btn').addEventListener('click', () => {
                 jsonInputText.value = '';
                 document.getElementById('json-display').innerHTML = `
-                    <div class="py-16 text-center text-slate-500">
-                        <p class="font-medium text-slate-400 text-sm">No JSON Payload Loaded</p>
-                        <p class="text-xs text-slate-500 mt-1">Paste your JSON data on the left or click "Load Sample JSON".</p>
+                    <div class="py-16 text-center text-slate-400 dark:text-slate-500">
+                        <p class="font-medium text-slate-600 dark:text-slate-400 text-sm">No JSON Payload Loaded</p>
+                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Paste your JSON data on the left or click "Load Sample JSON".</p>
                     </div>
                 `;
                 currentJsonData = null;
