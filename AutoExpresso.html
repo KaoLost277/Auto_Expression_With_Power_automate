@@ -195,6 +195,15 @@
                     <span class="hidden sm:inline">Clear</span>
                 </button>
 
+                <!-- Keyboard Shortcuts Help Button -->
+                <button id="open-shortcuts-modal-btn" type="button" aria-label="Keyboard Shortcuts"
+                    class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] text-slate-600 dark:text-slate-300 transition shadow-xs cursor-pointer"
+                    title="Keyboard Shortcuts Cheatsheet (Press ? or Ctrl+/)">
+                    <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </button>
+
                 <!-- Day/Night Mode Toggle Button -->
                 <button id="theme-toggle-btn" type="button" aria-label="Toggle Day/Night Mode"
                     class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] text-slate-600 dark:text-slate-300 transition shadow-xs cursor-pointer"
@@ -397,14 +406,17 @@
                             </svg>
                         </div>
                         <input type="text" id="search-input" placeholder="Filter key, value, or index..."
-                            class="w-full pl-8 pr-7 py-1.5 bg-slate-50 dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] rounded-md text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-mono" />
-                        <button id="clear-search-btn"
-                            class="hidden absolute inset-y-0 right-0 pr-2 flex items-center text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
+                            class="w-full pl-8 pr-16 py-1.5 bg-slate-50 dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] rounded-md text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-mono" />
+                        <div class="absolute inset-y-0 right-0 pr-2 flex items-center gap-1">
+                            <button id="clear-search-btn"
+                                class="hidden p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                            <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded pointer-events-none select-none">Ctrl K</kbd>
+                        </div>
                     </div>
 
                     <!-- Controls: Search Counter + Multi-Select + Expand/Collapse Buttons -->
@@ -821,6 +833,90 @@
                 <button id="close-recipes-footer-btn" type="button"
                     class="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#21262d] rounded-lg transition cursor-pointer">
                     Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Cheatsheet Modal -->
+    <div id="shortcuts-modal"
+        class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] rounded-xl shadow-2xl max-w-xl w-full flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-[#30363d] flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-sky-50 dark:bg-[#21262d] border border-sky-200 dark:border-[#30363d] flex items-center justify-center text-sky-600 dark:text-sky-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Keyboard Shortcuts & Navigation</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Boost your productivity with studio hotkeys</p>
+                    </div>
+                </div>
+                <button id="close-shortcuts-modal-btn" type="button"
+                    class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#21262d] rounded-lg transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Shortcuts Content Grid -->
+            <div class="p-5 flex flex-col gap-4 text-xs">
+                <!-- Group 1: Tree Navigation -->
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">JSON Tree Navigation</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Previous / Next Node</span>
+                            <div class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">↑</kbd><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">↓</kbd></div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Collapse / Expand Branch</span>
+                            <div class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">←</kbd><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">→</kbd></div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Toggle Checkbox</span>
+                            <kbd class="px-2 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">Space</kbd>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Toggle Multi-Select Mode</span>
+                            <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">Ctrl Shift M</kbd>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 2: Search & Clipboard -->
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Search & Actions</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Focus Filter Search</span>
+                            <div class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">Ctrl K</kbd><span class="text-slate-400">or</span><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">/</kbd></div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Clear Search / Close Modal</span>
+                            <kbd class="px-2 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">Esc</kbd>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Copy Active Formula</span>
+                            <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">Alt C</kbd>
+                        </div>
+                        <div class="flex items-center justify-between p-2 rounded bg-slate-50 dark:bg-[#0d1117] border border-slate-200/80 dark:border-[#30363d]">
+                            <span class="text-slate-700 dark:text-slate-300">Shortcuts Cheatsheet</span>
+                            <div class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">?</kbd><span class="text-slate-400">or</span><kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#21262d] border border-slate-200 dark:border-[#30363d] rounded text-slate-700 dark:text-slate-300 shadow-xs">Ctrl /</kbd></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3 bg-slate-50 dark:bg-[#0d1117] border-t border-slate-200 dark:border-[#30363d] flex items-center justify-end shrink-0">
+                <button id="close-shortcuts-footer-btn" type="button"
+                    class="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#21262d] rounded-lg transition cursor-pointer">
+                    Got it
                 </button>
             </div>
         </div>
@@ -1958,6 +2054,28 @@
                 });
             });
 
+            // 0.6 Keyboard Shortcuts Modal Handlers
+            const openShortcutsModalBtn = document.getElementById('open-shortcuts-modal-btn');
+            const closeShortcutsModalBtn = document.getElementById('close-shortcuts-modal-btn');
+            const closeShortcutsFooterBtn = document.getElementById('close-shortcuts-footer-btn');
+            const shortcutsModal = document.getElementById('shortcuts-modal');
+
+            const openShortcutsModal = () => {
+                if (shortcutsModal) shortcutsModal.classList.remove('hidden');
+            };
+            const closeShortcutsModal = () => {
+                if (shortcutsModal) shortcutsModal.classList.add('hidden');
+            };
+
+            if (openShortcutsModalBtn) openShortcutsModalBtn.addEventListener('click', openShortcutsModal);
+            if (closeShortcutsModalBtn) closeShortcutsModalBtn.addEventListener('click', closeShortcutsModal);
+            if (closeShortcutsFooterBtn) closeShortcutsFooterBtn.addEventListener('click', closeShortcutsModal);
+            if (shortcutsModal) {
+                shortcutsModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'shortcuts-modal') closeShortcutsModal();
+                });
+            }
+
             // 1. Action Presets Click
             document.querySelectorAll('.action-chip').forEach(btn => {
                 btn.addEventListener('click', (e) => {
@@ -2239,6 +2357,232 @@
                 const path = document.getElementById('inspector-path').textContent;
                 if (path) {
                     copyToClipboard(path, `Copied Plain Path: ${path}`);
+                }
+            });
+
+            // 12. Global Keyboard Shortcuts & Tree Navigation Controller
+            window.addEventListener('keydown', (e) => {
+                const target = e.target;
+                const isTyping = target && (
+                    target.tagName === 'INPUT' ||
+                    target.tagName === 'TEXTAREA' ||
+                    target.isContentEditable
+                );
+
+                // A. Handle Escape (Close Topmost Open Modal or Clear Search)
+                if (e.key === 'Escape') {
+                    if (shortcutsModal && !shortcutsModal.classList.contains('hidden')) {
+                        closeShortcutsModal();
+                        e.preventDefault();
+                        return;
+                    }
+                    const multiCopyModal = document.getElementById('multi-copy-modal');
+                    if (multiCopyModal && !multiCopyModal.classList.contains('hidden')) {
+                        multiCopyModal.classList.add('hidden');
+                        e.preventDefault();
+                        return;
+                    }
+                    const schemaModalEl = document.getElementById('schema-generator-modal');
+                    if (schemaModalEl && !schemaModalEl.classList.contains('hidden')) {
+                        closeSchemaModal();
+                        e.preventDefault();
+                        return;
+                    }
+                    const recipesModalEl = document.getElementById('recipes-catalog-modal');
+                    if (recipesModalEl && !recipesModalEl.classList.contains('hidden')) {
+                        closeRecipesModal();
+                        e.preventDefault();
+                        return;
+                    }
+                    if (searchInput && document.activeElement === searchInput) {
+                        searchInput.value = '';
+                        if (currentJsonData) displayJSON(currentJsonData, '');
+                        searchInput.blur();
+                        e.preventDefault();
+                        return;
+                    }
+                }
+
+                // B. Focus Search on Ctrl+K or Cmd+K
+                if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'k')) {
+                    e.preventDefault();
+                    if (searchInput) {
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                    return;
+                }
+
+                // C. Toggle Multi-Select on Ctrl+Shift+M
+                if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+                    e.preventDefault();
+                    toggleMultiSelectMode();
+                    return;
+                }
+
+                // D. Quick Copy Formula on Alt+C or Ctrl+Shift+C
+                if ((e.altKey && e.key.toLowerCase() === 'c') || ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c')) {
+                    e.preventDefault();
+                    const formula = document.getElementById('inspector-formula')?.value;
+                    if (formula && !formula.startsWith('Select any')) {
+                        copyToClipboard(formula, `Copied: ${formula}`);
+                    }
+                    return;
+                }
+
+                // E. Open Shortcuts Cheatsheet on ? or Ctrl+/ (when not typing in an input)
+                if ((e.key === '?' && !isTyping) || ((e.ctrlKey || e.metaKey) && e.key === '/')) {
+                    e.preventDefault();
+                    if (shortcutsModal && shortcutsModal.classList.contains('hidden')) {
+                        openShortcutsModal();
+                    } else {
+                        closeShortcutsModal();
+                    }
+                    return;
+                }
+
+                // F. Quick Search Focus on '/' (when not typing in an input)
+                if (e.key === '/' && !isTyping) {
+                    e.preventDefault();
+                    if (searchInput) {
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                    return;
+                }
+
+                // G. IDE-Style JSON Tree Arrow Navigation
+                // Only process arrow keys / Space when not typing in an input or textarea
+                if (isTyping) return;
+
+                // Check if any modal is active
+                const hasActiveModal = document.querySelector('#shortcuts-modal:not(.hidden), #multi-copy-modal:not(.hidden), #schema-generator-modal:not(.hidden), #recipes-catalog-modal:not(.hidden)');
+                if (hasActiveModal) return;
+
+                const visibleRows = Array.from(document.querySelectorAll('#json-display .node-row')).filter(r => {
+                    return r.offsetParent !== null; // Element is visible on screen
+                });
+
+                if (visibleRows.length === 0) return;
+
+                const selectedRowIndex = visibleRows.findIndex(r => r.classList.contains('selected'));
+
+                // Arrow Down (Next visible node)
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    let nextIndex = selectedRowIndex + 1;
+                    if (selectedRowIndex === -1 || nextIndex >= visibleRows.length) {
+                        nextIndex = 0;
+                    }
+                    const nextRow = visibleRows[nextIndex];
+                    if (nextRow) {
+                        const keyId = nextRow.dataset.nodeKeyId || nextRow._nodeKeyId;
+                        const nodeInfo = keyId ? nodeStore.get(keyId) : null;
+                        if (nodeInfo) {
+                            updateInspector({
+                                pathArray: nodeInfo.pathArray,
+                                type: nodeInfo.type,
+                                value: nodeInfo.value,
+                                element: nextRow
+                            });
+                            nextRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                        }
+                    }
+                    return;
+                }
+
+                // Arrow Up (Previous visible node)
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    let prevIndex = selectedRowIndex - 1;
+                    if (selectedRowIndex === -1 || prevIndex < 0) {
+                        prevIndex = visibleRows.length - 1;
+                    }
+                    const prevRow = visibleRows[prevIndex];
+                    if (prevRow) {
+                        const keyId = prevRow.dataset.nodeKeyId || prevRow._nodeKeyId;
+                        const nodeInfo = keyId ? nodeStore.get(keyId) : null;
+                        if (nodeInfo) {
+                            updateInspector({
+                                pathArray: nodeInfo.pathArray,
+                                type: nodeInfo.type,
+                                value: nodeInfo.value,
+                                element: prevRow
+                            });
+                            prevRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                        }
+                    }
+                    return;
+                }
+
+                // Arrow Right (Expand branch if collapsed)
+                if (e.key === 'ArrowRight' && selectedRowIndex !== -1) {
+                    const currentRow = visibleRows[selectedRowIndex];
+                    const parentWrapper = currentRow ? currentRow.closest('.group') : null;
+                    if (parentWrapper) {
+                        const childrenWrapper = parentWrapper.querySelector(':scope > .tree-line');
+                        const closeBracket = parentWrapper.querySelector(':scope > div.bracket-btn') || parentWrapper.lastElementChild;
+                        const toggleBtn = parentWrapper.querySelector(':scope > .node-row .toggle-btn');
+                        if (childrenWrapper && childrenWrapper.classList.contains('hidden')) {
+                            e.preventDefault();
+                            childrenWrapper.classList.remove('hidden');
+                            if (closeBracket && closeBracket !== parentWrapper.firstElementChild) {
+                                closeBracket.classList.remove('hidden');
+                            }
+                            if (toggleBtn) toggleBtn.style.transform = 'rotate(0deg)';
+                        }
+                    }
+                    return;
+                }
+
+                // Arrow Left (Collapse branch if expanded, or move to parent)
+                if (e.key === 'ArrowLeft' && selectedRowIndex !== -1) {
+                    const currentRow = visibleRows[selectedRowIndex];
+                    const parentWrapper = currentRow ? currentRow.closest('.group') : null;
+                    if (parentWrapper) {
+                        const childrenWrapper = parentWrapper.querySelector(':scope > .tree-line');
+                        const closeBracket = parentWrapper.querySelector(':scope > div.bracket-btn') || parentWrapper.lastElementChild;
+                        const toggleBtn = parentWrapper.querySelector(':scope > .node-row .toggle-btn');
+                        if (childrenWrapper && !childrenWrapper.classList.contains('hidden')) {
+                            e.preventDefault();
+                            childrenWrapper.classList.add('hidden');
+                            if (closeBracket && closeBracket !== parentWrapper.firstElementChild) {
+                                closeBracket.classList.add('hidden');
+                            }
+                            if (toggleBtn) toggleBtn.style.transform = 'rotate(-90deg)';
+                        } else {
+                            // Move to parent row if already collapsed
+                            const ancestorWrapper = parentWrapper.parentElement?.closest('.group');
+                            const ancestorRow = ancestorWrapper?.querySelector(':scope > .node-row');
+                            if (ancestorRow) {
+                                e.preventDefault();
+                                const keyId = ancestorRow.dataset.nodeKeyId || ancestorRow._nodeKeyId;
+                                const nodeInfo = keyId ? nodeStore.get(keyId) : null;
+                                if (nodeInfo) {
+                                    updateInspector({
+                                        pathArray: nodeInfo.pathArray,
+                                        type: nodeInfo.type,
+                                        value: nodeInfo.value,
+                                        element: ancestorRow
+                                    });
+                                    ancestorRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                                }
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                // Space (Toggle Checkbox in Multi-Select Mode)
+                if (e.key === ' ' && isMultiSelectMode && selectedRowIndex !== -1) {
+                    e.preventDefault();
+                    const currentRow = visibleRows[selectedRowIndex];
+                    const checkbox = currentRow ? currentRow.querySelector('.node-checkbox') : null;
+                    if (checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    return;
                 }
             });
 
