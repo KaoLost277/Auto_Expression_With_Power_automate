@@ -1072,7 +1072,7 @@
 
                 let valExpr = '';
                 if (useCoalesce) {
-                    const fallback = type === 'string' ? "''" : "'null'";
+                    const fallback = "'null'";
                     const coalesceExpr = `coalesce(${fullPath}, ${fallback})`;
                     if (type === 'string') {
                         valExpr = useWrap ? `"@{${coalesceExpr}}"` : `"${coalesceExpr}"`;
