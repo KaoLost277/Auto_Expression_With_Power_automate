@@ -169,6 +169,15 @@
 
             <!-- Quick Global Action Buttons & Theme Switcher -->
             <div class="flex items-center gap-2">
+                <button id="open-schema-gen-btn"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#21262d] hover:bg-slate-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition shadow-xs cursor-pointer"
+                    title="Generate JSON Schema for Power Automate Parse JSON action">
+                    <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                    <span class="hidden sm:inline">Parse JSON Schema</span>
+                </button>
                 <button id="quick-sample-btn"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#21262d] hover:bg-slate-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition shadow-xs cursor-pointer">
                     <svg class="w-3.5 h-3.5 text-sky-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -327,6 +336,11 @@
                         <button id="prettify-btn" type="button"
                             class="px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition font-medium shadow-xs cursor-pointer">
                             Format JSON
+                        </button>
+                        <button id="editor-schema-gen-btn" type="button"
+                            class="px-2.5 py-1.5 text-xs text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white bg-white dark:bg-[#21262d] hover:bg-indigo-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition font-medium shadow-xs cursor-pointer"
+                            title="Generate JSON Schema for Parse JSON action">
+                            Schema Generator
                         </button>
                         <button id="clear-editor-btn" type="button"
                             class="px-2.5 py-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-300 bg-white dark:bg-[#21262d] hover:bg-rose-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded-md transition shadow-xs cursor-pointer">
@@ -618,6 +632,119 @@
         </div>
     </div>
 
+    <!-- Parse JSON Schema Generator Modal -->
+    <div id="schema-generator-modal"
+        class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] rounded-xl shadow-2xl max-w-3xl w-full flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-[#30363d] flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-[#21262d] border border-indigo-200 dark:border-[#30363d] flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Parse JSON Schema Generator</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Power Automate Parse JSON action schema builder</p>
+                    </div>
+                </div>
+                <button id="close-schema-modal-btn" type="button"
+                    class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#21262d] rounded-lg transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 flex flex-col gap-4">
+                <!-- Settings Toolbar -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-[#0d1117] p-3.5 rounded-lg border border-slate-200 dark:border-[#30363d]">
+                    <!-- Draft Version -->
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                            Schema Draft
+                        </span>
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" class="schema-draft-chip text-[11px] font-mono px-2 py-1 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 font-semibold cursor-pointer transition" data-draft="draft-07">Draft-07</button>
+                            <button type="button" class="schema-draft-chip text-[11px] font-mono px-2 py-1 rounded bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#30363d] cursor-pointer transition" data-draft="draft-04">Draft-04</button>
+                            <button type="button" class="schema-draft-chip text-[11px] font-mono px-2 py-1 rounded bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#30363d] cursor-pointer transition" data-draft="none">No $schema</button>
+                        </div>
+                    </div>
+
+                    <!-- Null Safety & Types -->
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                            Null Safety (Power Automate)
+                        </span>
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input id="schema-allow-null-toggle" type="checkbox" checked
+                                class="w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363d] text-sky-600 focus:ring-sky-500" />
+                            <span class="text-xs text-slate-700 dark:text-slate-300">Allow nulls (<span class="font-mono text-indigo-600 dark:text-indigo-400 text-[11px]">["type", "null"]</span>)</span>
+                        </label>
+                        <p class="text-[10px] text-slate-400 dark:text-slate-500 mt-1">Prevents flow crashes when values are null</p>
+                    </div>
+
+                    <!-- Required Fields & Integers -->
+                    <div>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                            Validation Rules
+                        </span>
+                        <div class="space-y-1.5">
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input id="schema-required-toggle" type="checkbox"
+                                    class="w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363d] text-sky-600 focus:ring-sky-500" />
+                                <span class="text-xs text-slate-700 dark:text-slate-300">Include <span class="font-mono text-slate-600 dark:text-slate-400 text-[11px]">"required"</span> fields</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input id="schema-strict-int-toggle" type="checkbox" checked
+                                    class="w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363d] text-sky-600 focus:ring-sky-500" />
+                                <span class="text-xs text-slate-700 dark:text-slate-300">Use <span class="font-mono text-slate-600 dark:text-slate-400 text-[11px]">"integer"</span> for integers</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Generated JSON Schema</span>
+                        <span id="schema-stats-badge" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Draft-07 Schema</span>
+                    </div>
+                    <textarea id="schema-preview-textarea" rows="12" readonly
+                        class="w-full p-3 bg-slate-50 dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] rounded-lg font-mono text-xs text-slate-900 dark:text-slate-100 focus:outline-none resize-y leading-relaxed"></textarea>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-[#0d1117] border-t border-slate-200 dark:border-[#30363d] flex items-center justify-between">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Ready to paste directly into Power Automate "Parse JSON" Schema field</span>
+                <div class="flex items-center gap-2">
+                    <button id="close-schema-footer-btn" type="button"
+                        class="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#21262d] rounded-lg transition cursor-pointer">
+                        Close
+                    </button>
+                    <button id="download-schema-btn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 dark:bg-[#21262d] dark:hover:bg-[#30363d] text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#30363d] transition cursor-pointer shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Download</span>
+                    </button>
+                    <button id="copy-schema-btn" type="button"
+                        class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded-lg transition shadow-xs hover:shadow cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>Copy Schema</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Toast Notification -->
     <div id="toast"
         class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2.5 px-3.5 py-2.5 bg-white dark:bg-[#161b22] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#30363d] rounded-lg shadow-xl max-w-md">
@@ -901,6 +1028,162 @@
             const useWrap = document.getElementById('modal-wrap-toggle')?.checked ?? true;
 
             textarea.value = generateMultiCopyJSON({ prefix, useCoalesce, useWrap });
+        }
+
+        // --- Parse JSON Schema Generator Engine ---
+
+        let currentSchemaDraft = 'draft-07';
+
+        function generateJSONSchema(data, options = {}) {
+            const draft = options.draft !== undefined ? options.draft : currentSchemaDraft;
+            const allowNull = options.allowNull !== undefined ? options.allowNull : (document.getElementById('schema-allow-null-toggle')?.checked ?? true);
+            const includeRequired = options.includeRequired !== undefined ? options.includeRequired : (document.getElementById('schema-required-toggle')?.checked ?? false);
+            const strictInteger = options.strictInteger !== undefined ? options.strictInteger : (document.getElementById('schema-strict-int-toggle')?.checked ?? true);
+
+            function infer(val, isRoot = false) {
+                if (val === null || val === undefined) {
+                    return { type: allowNull ? ["string", "null"] : "string" };
+                }
+
+                if (Array.isArray(val)) {
+                    const schema = {
+                        type: allowNull && !isRoot ? ["array", "null"] : "array"
+                    };
+
+                    if (val.length === 0) {
+                        schema.items = {};
+                    } else {
+                        // Check if array items are objects to merge properties
+                        const objectItems = val.filter(item => typeof item === 'object' && item !== null && !Array.isArray(item));
+                        if (objectItems.length > 0) {
+                            const mergedProperties = {};
+                            const keyCounts = {};
+
+                            objectItems.forEach(item => {
+                                Object.keys(item).forEach(key => {
+                                    keyCounts[key] = (keyCounts[key] || 0) + 1;
+                                    if (!mergedProperties[key] || item[key] !== null) {
+                                        mergedProperties[key] = infer(item[key], false);
+                                    }
+                                });
+                            });
+
+                            const itemsSchema = {
+                                type: "object",
+                                properties: mergedProperties
+                            };
+
+                            if (includeRequired) {
+                                const requiredKeys = Object.keys(keyCounts).filter(k => keyCounts[k] === objectItems.length);
+                                if (requiredKeys.length > 0) {
+                                    itemsSchema.required = requiredKeys;
+                                }
+                            }
+                            schema.items = itemsSchema;
+                        } else {
+                            // Primitives in array
+                            schema.items = infer(val[0], false);
+                        }
+                    }
+                    return schema;
+                }
+
+                if (typeof val === 'object') {
+                    const properties = {};
+                    const required = [];
+                    const keys = Object.keys(val);
+
+                    keys.forEach(k => {
+                        properties[k] = infer(val[k], false);
+                        required.push(k);
+                    });
+
+                    const schema = {
+                        type: allowNull && !isRoot ? ["object", "null"] : "object",
+                        properties: properties
+                    };
+
+                    if (includeRequired && required.length > 0) {
+                        schema.required = required;
+                    }
+                    return schema;
+                }
+
+                if (typeof val === 'string') {
+                    return { type: allowNull && !isRoot ? ["string", "null"] : "string" };
+                }
+
+                if (typeof val === 'number') {
+                    const isInt = Number.isInteger(val);
+                    const numType = (strictInteger && isInt) ? "integer" : "number";
+                    return { type: allowNull && !isRoot ? [numType, "null"] : numType };
+                }
+
+                if (typeof val === 'boolean') {
+                    return { type: allowNull && !isRoot ? ["boolean", "null"] : "boolean" };
+                }
+
+                return { type: "string" };
+            }
+
+            const inferred = infer(data, true);
+
+            let rootSchema = {};
+            if (draft === 'draft-07') {
+                rootSchema["$schema"] = "http://json-schema.org/draft-07/schema#";
+            } else if (draft === 'draft-04') {
+                rootSchema["$schema"] = "http://json-schema.org/draft-04/schema#";
+            }
+
+            Object.assign(rootSchema, inferred);
+            return JSON.stringify(rootSchema, null, 2);
+        }
+
+        function updateSchemaModalPreview() {
+            const textarea = document.getElementById('schema-preview-textarea');
+            const badge = document.getElementById('schema-stats-badge');
+            if (!textarea) return;
+
+            let sourceData = currentJsonData;
+            if (!sourceData) {
+                const raw = document.getElementById('json-input-text')?.value.trim();
+                if (raw) {
+                    try {
+                        sourceData = JSON.parse(sanitizeJSON(raw));
+                    } catch (e) { }
+                }
+            }
+
+            if (!sourceData) {
+                textarea.value = '{\n  "error": "No JSON payload loaded. Please paste or load JSON first."\n}';
+                return;
+            }
+
+            const draft = currentSchemaDraft;
+            const allowNull = document.getElementById('schema-allow-null-toggle')?.checked ?? true;
+            const includeRequired = document.getElementById('schema-required-toggle')?.checked ?? false;
+            const strictInteger = document.getElementById('schema-strict-int-toggle')?.checked ?? true;
+
+            const schemaText = generateJSONSchema(sourceData, { draft, allowNull, includeRequired, strictInteger });
+            textarea.value = schemaText;
+
+            if (badge) {
+                const draftLabel = draft === 'draft-07' ? 'Draft-07' : draft === 'draft-04' ? 'Draft-04' : 'Plain Schema';
+                const nullLabel = allowNull ? 'Null-Safe' : 'Strict Types';
+                badge.textContent = `${draftLabel} • ${nullLabel}`;
+            }
+        }
+
+        function openSchemaModal() {
+            const modal = document.getElementById('schema-generator-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            updateSchemaModalPreview();
+        }
+
+        function closeSchemaModal() {
+            const modal = document.getElementById('schema-generator-modal');
+            if (modal) modal.classList.add('hidden');
         }
 
         // --- Path Computation for Power Automate ---
@@ -1365,6 +1648,71 @@
                     }
                 });
             });
+
+            // 0.4 Parse JSON Schema Generator Trigger & Modal Handlers
+            const openSchemaGenBtn = document.getElementById('open-schema-gen-btn');
+            if (openSchemaGenBtn) openSchemaGenBtn.addEventListener('click', openSchemaModal);
+
+            const editorSchemaGenBtn = document.getElementById('editor-schema-gen-btn');
+            if (editorSchemaGenBtn) editorSchemaGenBtn.addEventListener('click', openSchemaModal);
+
+            const closeSchemaModalBtn = document.getElementById('close-schema-modal-btn');
+            if (closeSchemaModalBtn) closeSchemaModalBtn.addEventListener('click', closeSchemaModal);
+
+            const closeSchemaFooterBtn = document.getElementById('close-schema-footer-btn');
+            if (closeSchemaFooterBtn) closeSchemaFooterBtn.addEventListener('click', closeSchemaModal);
+
+            const schemaModal = document.getElementById('schema-generator-modal');
+            if (schemaModal) {
+                schemaModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'schema-generator-modal') closeSchemaModal();
+                });
+            }
+
+            const copySchemaBtn = document.getElementById('copy-schema-btn');
+            if (copySchemaBtn) {
+                copySchemaBtn.addEventListener('click', () => {
+                    const text = document.getElementById('schema-preview-textarea').value;
+                    copyToClipboard(text, 'Copied Parse JSON Schema');
+                });
+            }
+
+            const downloadSchemaBtn = document.getElementById('download-schema-btn');
+            if (downloadSchemaBtn) {
+                downloadSchemaBtn.addEventListener('click', () => {
+                    const text = document.getElementById('schema-preview-textarea').value;
+                    const blob = new Blob([text], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'parse-json-schema.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Downloaded parse-json-schema.json');
+                });
+            }
+
+            document.querySelectorAll('.schema-draft-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    currentSchemaDraft = chip.getAttribute('data-draft');
+                    document.querySelectorAll('.schema-draft-chip').forEach(c => {
+                        c.className = 'schema-draft-chip text-[11px] font-mono px-2 py-1 rounded bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#30363d] cursor-pointer transition';
+                    });
+                    chip.className = 'schema-draft-chip text-[11px] font-mono px-2 py-1 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 font-semibold cursor-pointer transition';
+                    updateSchemaModalPreview();
+                });
+            });
+
+            const schemaAllowNullToggle = document.getElementById('schema-allow-null-toggle');
+            if (schemaAllowNullToggle) schemaAllowNullToggle.addEventListener('change', updateSchemaModalPreview);
+
+            const schemaRequiredToggle = document.getElementById('schema-required-toggle');
+            if (schemaRequiredToggle) schemaRequiredToggle.addEventListener('change', updateSchemaModalPreview);
+
+            const schemaStrictIntToggle = document.getElementById('schema-strict-int-toggle');
+            if (schemaStrictIntToggle) schemaStrictIntToggle.addEventListener('change', updateSchemaModalPreview);
 
             // 1. Action Presets Click
             document.querySelectorAll('.action-chip').forEach(btn => {
