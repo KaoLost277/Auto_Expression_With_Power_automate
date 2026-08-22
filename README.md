@@ -1,87 +1,206 @@
-# AutoExpresso
+<div align="center">
 
-AutoExpresso is a lightweight JSON viewer that helps you inspect payloads and quickly generate reliable Power Automate paths and expressions.
+# ⚡ AutoExpresso
+### Power Automate JSON Expression Studio & Schema Synthesizer
+**Stop writing tedious Power Automate expressions manually. Inspect JSON, generate null-safe expressions, and synthesize schemas in seconds.**
 
-## What It Does
+[![Vercel Deployment](https://img.shields.io/badge/Deploy-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com)
+[![Power Automate Compatible](https://img.shields.io/badge/Platform-Power%20Automate-0066FF?style=for-the-badge&logo=powerautomate&logoColor=white)](https://powerautomate.microsoft.com)
+[![Tailwind CSS](https://img.shields.io/badge/UI-Tailwind%20CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![Version](https://img.shields.io/badge/Version-v2.0-blueviolet?style=for-the-badge)](https://github.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
 
-- Upload or paste JSON and render it as an expandable tree.
-- Search keys and values in real time.
-- Copy either:
-  - Plain JSON-like paths (when PA Action is empty), or
-  - Power Automate expressions (when PA Action is provided).
-- Optionally wrap copied expressions as `@{...}`.
-- Handles common malformed input issues (for example, trailing commas) before parsing.
+<br/>
 
-## Run the App
+[🚀 Live Demo](#run-the-app) • [✨ Key Features](#-key-features) • [📊 System Architecture](#-system-architecture) • [💡 Expression Cheatsheet](#-expression-output-matrix) • [🇹🇭 ภาษาไทย](#-บทสรุปภาษาไทย-thai-summary)
 
-This project is a single HTML file app.
+---
 
-### Option 1: Open directly
+</div>
 
-1. Open `AutoExpresso.html` in your browser.
+## 📖 Overview
 
-### Option 2: Use a local static server
+**AutoExpresso** is a modern, client-side developer studio designed specifically for **Microsoft Power Automate**, **Azure Logic Apps**, and **Power Apps** developers. 
 
-1. From the project folder, run:
-   ```bash
-   python -m http.server
-   ```
-2. Open the URL shown in your terminal (commonly `http://localhost:8000`).
+Transform raw and complex API payloads into precision-crafted Power Automate expressions (`outputs('Action')?['field']`), batch extract multiple keys at once, apply null-safe fallback handling, and generate instant **Parse JSON Schemas** with zero server overhead.
 
-## How To Use
+---
 
-1. Load JSON
-   - Click **Upload JSON** to open a `.json` file, or
-   - Click **Paste Text**, paste your payload, then click **Render JSON**.
+## 📊 System Architecture
 
-2. Expand and inspect
-   - Click arrows or brackets to collapse/expand objects and arrays.
-   - Hover over any row to reveal the copy button.
+### 1. Data Pipeline & Engine Flow
 
-3. (Optional) Configure Power Automate mode
-   - In **PA Action**, enter your base action, for example:
-     - `outputs('Compose')`
-     - `body('Parse_JSON')`
-   - Decide output style:
-     - Checkbox OFF: copy plain expression.
-     - Checkbox ON: copy wrapped expression as `@{...}`.
+AutoExpresso parses raw (and even dirty) JSON strings, normalizes them into an expandable AST node tree, and syntactically bridges paths into Power Platform expression formats:
 
-4. Copy a path/expression
-   - Click the copy icon on the field you need.
-   - Tooltip previews the exact text that will be copied.
+```mermaid
+flowchart TD
+    classDef input fill:#0284c7,stroke:#0369a1,stroke-width:2px,color:#fff;
+    classDef engine fill:#6366f1,stroke:#4f46e5,stroke-width:2px,color:#fff;
+    classDef output fill:#10b981,stroke:#059669,stroke-width:2px,color:#fff;
+    classDef action fill:#f59e0b,stroke:#d97706,stroke-width:2px,color:#fff;
 
-5. Search
-   - Use **Search key or value...** to highlight matches.
-   - Non-matching branches auto-collapse to help focus on results.
+    A[📥 Raw JSON Payload\nFile / Clipboard / Dirty text]:::input --> B[🛡️ Tolerant Parser Engine\nSanitize Trailing Commas & Escapes]:::engine
+    B --> C[🌳 Reactive AST Tree Renderer\nFilter, Highlight & Multi-Select]:::engine
+    
+    C --> D{🎯 Configured Target}
+    
+    D -->|Empty Prefix| E[Plain Dot / Array Path\nitems[0].user.name]:::output
+    D -->|PA Action Prefix| F[⚡ Power Automate Expression Engine]:::action
+    
+    F --> G1[Standard Safe Access\noutputs\('Compose'\)?\['user'\]?\['name'\]]:::output
+    F --> G2[Wrapped Expression\n@\{outputs\('Compose'\)?\['user'\]\}]:::output
+    F --> G3[Null-Safe Fallback\nif\(empty\(...\), '', ...\)]:::output
+    F --> G4[Batch Multi-Copy\nMerged JSON / Comma List]:::output
 
-## Copy Output Behavior
+    C --> H[📐 Schema Synthesizer]:::action
+    H --> I[📑 JSON Schema for 'Parse JSON' Action]:::output
+```
 
-### A) PA Action is empty
+---
 
-Copied output is a readable path, for example:
+### 2. User Journey & Interactive Workflow
 
-- `customer.address.city`
-- `items[0].name`
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Dev as Power Automate Developer
+    participant UI as AutoExpresso Studio
+    participant Engine as Expression Engine
+    participant Clipboard as System Clipboard
 
-### B) PA Action is filled, wrapper OFF
+    Dev->>UI: 1. Paste JSON or Load File
+    UI->>UI: Auto-clean, validate & build visual tree
+    Dev->>UI: 2. Set PA Action Prefix (e.g. outputs('Get_Item'))
+    Dev->>UI: 3. Search key/value or Multi-select nodes
+    Dev->>UI: 4. Click Copy or Toggle Null-Safe Mode
+    UI->>Engine: Transform node path to PA syntax
+    Engine->>Clipboard: Write formula to Clipboard
+    Dev->>Dev: 5. Paste directly into Power Automate Action! 🚀
+```
 
-Copied output becomes a Power Automate expression, for example:
+---
 
-- `outputs('Compose')?['customer']?['address']?['city']`
-- `outputs('Compose')?['items']?[0]?['name']`
+## ✨ Key Features
 
-### C) PA Action is filled, wrapper ON
+<table>
+  <tr>
+    <td width="50%">
+      <h3>⚡ Instant Power Automate Formatter</h3>
+      <ul>
+        <li>Auto-generate <code>outputs('Action')?['property']</code> safely.</li>
+        <li>Automatic single-quote escaping (e.g., <code>it's</code> &rarr; <code>it''s</code>).</li>
+        <li>One-click toggle for raw expression vs <code>@{...}</code> wrapped interpolation.</li>
+      </ul>
+    </td>
+    <td width="50%">
+      <h3>📑 Parse JSON Schema Generator</h3>
+      <ul>
+        <li>Generate complete, standard-compliant JSON Schemas directly from your payload.</li>
+        <li>Perfect drop-in for Power Automate's <b>Parse JSON</b> action schema field.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <h3>🛡️ Null-Safe Fallback Modes</h3>
+      <ul>
+        <li>Generate formulas with built-in null checking: <code>if(empty(path), '', path)</code> or <code>coalesce(path, '')</code>.</li>
+        <li>Prevent flow runtime failures caused by missing object properties.</li>
+      </ul>
+    </td>
+    <td width="50%">
+      <h3>🎯 Multi-Select & Batch Copy</h3>
+      <ul>
+        <li>Select multiple tree nodes with <code>Ctrl</code> / <code>Shift</code> + Click.</li>
+        <li>Copy as combined JSON object, multiline expressions, or comma-separated lists.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <h3>🔍 Real-Time Filter & Search</h3>
+      <ul>
+        <li>Instant regex/text filtering across keys and nested values.</li>
+        <li>Automatic auto-expansion of matching branches and collapsing of irrelevant nodes.</li>
+      </ul>
+    </td>
+    <td width="50%">
+      <h3>🌓 Modern Minimalist UI & Dark Mode</h3>
+      <ul>
+        <li>Engineered with Tailwind CSS and sleek dark mode support.</li>
+        <li>Zero latency, 100% client-side — your confidential payloads never leave your browser.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-Same as above, but wrapped as:
+---
 
-- `@{outputs('Compose')?['customer']?['address']?['city']}`
+## 💡 Expression Output Matrix
 
-## Notes
+| Power Automate Action Input | Node Path | Wrapper Mode | Copied Result |
+| :--- | :--- | :---: | :--- |
+| *(Empty)* | `order.customer.email` | OFF | `order.customer.email` |
+| `outputs('Get_Order')?['body']` | `order.items[0].id` | OFF | `outputs('Get_Order')?['body']?['order']?['items']?[0]?['id']` |
+| `outputs('Get_Order')?['body']` | `order.items[0].id` | **ON** | `@{outputs('Get_Order')?['body']?['order']?['items']?[0]?['id']}` |
+| `item()` | `employee.name` | OFF | `item()?['employee']?['name']` |
+| `body('Parse_JSON')` | `status` | OFF | `body('Parse_JSON')?['status']` |
 
-- Object keys containing a single quote are safely escaped for Power Automate.
-- If parsing fails, the app shows a detailed error message in the UI.
-- For best results, provide valid JSON whenever possible.
+---
 
-## Project Structure
+## 🚀 Run the App
 
-- `AutoExpresso.html`: Complete app (UI + styles + JavaScript logic).
+AutoExpresso runs anywhere with zero dependencies.
+
+### 🌐 Option 1: Deploy to Vercel (Recommended)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new)
+
+1. Push this repository to GitHub.
+2. Import project in Vercel — it works automatically with the included [`vercel.json`](./vercel.json).
+
+### 💻 Option 2: Run Locally
+
+```bash
+# Clone the repository
+git clone https://github.com/KaoLost277/Auto_Expression_With_Power_automate.git
+cd Auto_Expression_With_Power_automate
+
+# Start a local static server
+python -m http.server 8000
+# Or using Node.js npx serve:
+# npx serve .
+```
+
+Then open `http://localhost:8000` in your browser.
+
+---
+
+## 🇹🇭 บทสรุปภาษาไทย (Thai Summary)
+
+**AutoExpresso** คือเครื่องมือ JSON Tree Viewer & Expression Studio สำหรับนักพัฒนา **Microsoft Power Automate** และ **Power Apps**:
+
+- 🚀 **แปลง JSON เป็น Expression ทันที**: ไม่ต้องพิมพ์สูตร `outputs('...')?['key']` เองทีละตัว ป้องกันพิมพ์ผิดและตกหล่น
+- 🛡️ **ระบบ Null-Safe & Fallback**: สร้างสูตรที่มี `if(empty(...))` หรือ `coalesce(...)` ป้องกัน Flow ติด Error เวลาข้อมูลว่าง
+- 📑 **สร้าง Schema สำหรับ Parse JSON**: กดปุ่มเดียว แปลง JSON Payload เป็น JSON Schema พร้อมนำไปแปะใน Action Parse JSON ได้ทันที
+- 🎯 **เลือกหลายฟิลด์พร้อมกัน (Multi-select)**: เลือกหลาย Key แล้ว Copy ออกมาเป็น JSON ย่อยหรือรายการสูตรได้ในครั้งเดียว
+- 🔒 **ปลอดภัย 100% (Client-Side)**: ข้อมูล JSON ทำงานใน Browser ของคุณทั้งหมด ไม่มีการส่งข้อมูลออกไปยัง Server ภายนอก
+
+---
+
+## 🛠️ Tech Stack & Credits
+
+- **Core**: Vanilla JavaScript (Modern ES6+)
+- **Styling**: Tailwind CSS & JetBrains Mono / Inter Fonts
+- **Icons**: Lucide & Heroicons SVG icons
+- **Deployment**: Vercel & GitHub Pages Ready
+
+---
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+<div align="center">
+  <sub>Built with ❤️ for the Power Platform & Cloud Flow Developer Community</sub>
+</div>
