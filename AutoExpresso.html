@@ -898,8 +898,10 @@
         let currentJsonData = null;
         let selectedNodeInfo = null;
         let toastTimeout = null;
+        let searchDebounceTimeout = null;
         let isMultiSelectMode = false;
         const selectedFieldsMap = new Map();
+        const nodeStore = new Map(); // nodeKeyId -> nodeInfo metadata
 
         // --- Theme Switcher Logic ---
 
@@ -1010,10 +1012,11 @@
 
         function refreshTreeSelectionVisuals() {
             document.querySelectorAll('#json-display .node-row').forEach(row => {
-                const checkbox = row.querySelector('.node-checkbox');
-                if (checkbox && row._nodeKeyId) {
-                    const isSelected = selectedFieldsMap.has(row._nodeKeyId);
-                    checkbox.checked = isSelected;
+                const keyId = row.dataset.nodeKeyId || row._nodeKeyId;
+                if (keyId) {
+                    const isSelected = selectedFieldsMap.has(keyId);
+                    const checkbox = row.querySelector('.node-checkbox');
+                    if (checkbox) checkbox.checked = isSelected;
                     row.classList.toggle('multi-selected', isSelected);
                 }
             });
@@ -1512,6 +1515,10 @@
             document.querySelectorAll('.node-row.selected').forEach(el => el.classList.remove('selected'));
             if (nodeInfo.element) {
                 nodeInfo.element.classList.add('selected');
+            } else if (nodeInfo.pathArray) {
+                const keyId = nodeInfo.pathArray.map(p => p.type === 'array' ? `[${p.value}]` : p.value).join('.') || 'root';
+                const row = document.querySelector(`.node-row[data-node-key-id="${CSS.escape(keyId)}"]`);
+                if (row) row.classList.add('selected');
             }
         }
 
@@ -1546,16 +1553,20 @@
                     </div>
                 `;
                 currentJsonData = null;
+                nodeStore.clear();
             }
         }
 
         function displayJSON(data, searchQuery = '') {
             const displayContainer = document.getElementById('json-display');
             displayContainer.innerHTML = '';
+            nodeStore.clear();
 
             let matchTracker = { count: 0 };
+            const fragment = document.createDocumentFragment();
             const { element } = buildTree("root", data, [], false, null, searchQuery.trim(), matchTracker);
-            displayContainer.appendChild(element);
+            fragment.appendChild(element);
+            displayContainer.appendChild(fragment);
 
             const counterPill = document.getElementById('search-counter');
             const clearSearchBtn = document.getElementById('clear-search-btn');
@@ -1602,8 +1613,8 @@
 
             const isCollapsible = typeof value === 'object' && value !== null;
             const toggleBtnHtml = isCollapsible
-                ? `<button type="button" class="toggle-btn w-4 h-4 flex items-center justify-center text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 cursor-pointer select-none transition-transform duration-150 mr-1 shrink-0" style="transform: rotate(0deg);">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                ? `<button type="button" data-action="toggle" class="toggle-btn w-4 h-4 flex items-center justify-center text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 cursor-pointer select-none transition-transform duration-150 mr-1 shrink-0" style="transform: rotate(0deg);">
+                    <svg class="w-3 h-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                    </button>`
                 : `<span class="inline-block w-4 h-4 mr-1 shrink-0"></span>`;
 
@@ -1618,64 +1629,40 @@
             const fieldKey = key !== null && key !== "root" ? key : (isArrayItem && index !== null ? `[${index}]` : 'root');
             const nodeType = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
 
+            // Register in fast node store for event delegation
+            nodeStore.set(nodeKeyId, {
+                pathArray: currentPathArray,
+                type: nodeType,
+                value: value,
+                key: key,
+                fieldKey: fieldKey,
+                isArrayItem: isArrayItem,
+                index: index,
+                nodeKeyId: nodeKeyId
+            });
+
             const rowDiv = document.createElement('div');
-            rowDiv.className = 'node-row flex items-center py-0.5 px-1.5 rounded cursor-pointer';
+            rowDiv.className = `node-row flex items-center py-0.5 px-1.5 rounded cursor-pointer ${selectedFieldsMap.has(nodeKeyId) ? 'multi-selected' : ''}`;
+            rowDiv.dataset.nodeKeyId = nodeKeyId;
             rowDiv._nodeKeyId = nodeKeyId;
-            if (selectedFieldsMap.has(nodeKeyId)) {
-                rowDiv.classList.add('multi-selected');
-            }
 
             const inlineCopyBtn = document.createElement('button');
             inlineCopyBtn.type = 'button';
-            inlineCopyBtn.className = 'opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-200 dark:hover:bg-[#21262d] rounded transition mr-1 shrink-0 cursor-pointer';
+            inlineCopyBtn.setAttribute('data-action', 'copy-inline');
+            inlineCopyBtn.className = 'inline-copy-btn opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-sky-600 dark:hover:text-sky-300 hover:bg-slate-200 dark:hover:bg-[#21262d] rounded transition mr-1 shrink-0 cursor-pointer';
             inlineCopyBtn.title = 'Copy PA Expression';
-            inlineCopyBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+            inlineCopyBtn.innerHTML = `<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
 
             // Multi-Select Checkbox
             let checkbox = null;
             if ((key !== null && key !== "root") || (isArrayItem && index !== null)) {
                 checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
+                checkbox.setAttribute('data-action', 'checkbox');
                 checkbox.className = `node-checkbox w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363d] bg-white dark:bg-[#0d1117] text-sky-600 focus:ring-sky-500 focus:ring-offset-0 mr-1.5 cursor-pointer shrink-0 ${isMultiSelectMode ? '' : 'hidden'}`;
                 checkbox.checked = selectedFieldsMap.has(nodeKeyId);
                 checkbox.title = 'Select field for Multi-Copy';
-
-                checkbox.onclick = (e) => {
-                    e.stopPropagation();
-                    if (checkbox.checked) {
-                        selectedFieldsMap.set(nodeKeyId, {
-                            id: nodeKeyId,
-                            key: fieldKey,
-                            pathArray: currentPathArray,
-                            type: nodeType,
-                            value: value
-                        });
-                        rowDiv.classList.add('multi-selected');
-                    } else {
-                        selectedFieldsMap.delete(nodeKeyId);
-                        rowDiv.classList.remove('multi-selected');
-                    }
-                    updateMultiCopyUI();
-                };
             }
-
-            const handleNodeClick = (e) => {
-                e.stopPropagation();
-                updateInspector({
-                    pathArray: currentPathArray,
-                    type: nodeType,
-                    value: value,
-                    element: rowDiv
-                });
-            };
-
-            rowDiv.addEventListener('click', handleNodeClick);
-
-            inlineCopyBtn.onclick = (e) => {
-                e.stopPropagation();
-                const { paExpression } = computePathDetails(currentPathArray);
-                copyToClipboard(paExpression, `Copied: ${paExpression}`);
-            };
 
             const contentDiv = document.createElement('div');
             contentDiv.className = 'flex-1 min-w-0 flex items-center flex-wrap';
@@ -1688,7 +1675,7 @@
                 wrapper.appendChild(rowDiv);
 
             } else if (Array.isArray(value)) {
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">[</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${value.length} items</span>`;
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span data-action="toggle" class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">[</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${value.length} items</span>`;
                 rowDiv.appendChild(inlineCopyBtn);
                 if (checkbox) rowDiv.appendChild(checkbox);
                 rowDiv.appendChild(contentDiv);
@@ -1697,70 +1684,40 @@
                 const childrenWrapper = document.createElement('div');
                 childrenWrapper.className = 'tree-line w-full ml-3 mt-0.5';
 
+                const arrayFragment = document.createDocumentFragment();
                 value.forEach((item, idx) => {
                     const childResult = buildTree(null, item, currentPathArray, true, idx, searchQuery, matchTracker);
-                    childrenWrapper.appendChild(childResult.element);
+                    arrayFragment.appendChild(childResult.element);
                     if (childResult.hasMatch) childrenMatched = true;
                 });
+                childrenWrapper.appendChild(arrayFragment);
 
                 const closeBracket = document.createElement('div');
+                closeBracket.setAttribute('data-action', 'toggle');
                 closeBracket.className = 'w-full ml-3 text-slate-600 dark:text-slate-400 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
                 closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span>]`;
 
                 wrapper.appendChild(childrenWrapper);
                 wrapper.appendChild(closeBracket);
 
-                const toggleTree = (e) => {
-                    if (e) e.stopPropagation();
-                    const isHidden = childrenWrapper.classList.toggle('hidden');
-                    closeBracket.classList.toggle('hidden');
+                if (searchQuery && !nodeMatched && !childrenMatched) {
+                    childrenWrapper.classList.add('hidden');
+                    closeBracket.classList.add('hidden');
                     const tBtn = rowDiv.querySelector('.toggle-btn');
-                    if (tBtn) tBtn.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-                };
-
-                rowDiv.querySelector('.toggle-btn')?.addEventListener('click', toggleTree);
-                rowDiv.querySelector('.bracket-btn')?.addEventListener('click', toggleTree);
-                closeBracket.addEventListener('click', toggleTree);
-
-                if (searchQuery && !nodeMatched && !childrenMatched) toggleTree();
+                    if (tBtn) tBtn.style.transform = 'rotate(-90deg)';
+                }
 
             } else if (typeof value === 'object') {
                 const keysCount = Object.keys(value).length;
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">{</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${keysCount} keys</span>`;
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span data-action="toggle" class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">{</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${keysCount} keys</span>`;
 
                 // Select All Keys button on Object row
                 const selectAllBtn = document.createElement('button');
                 selectAllBtn.type = 'button';
+                selectAllBtn.setAttribute('data-action', 'select-all-keys');
                 selectAllBtn.className = `select-all-keys-btn text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#21262d] hover:bg-sky-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200 dark:border-[#30363d] transition ml-2 cursor-pointer ${isMultiSelectMode ? '' : 'hidden'}`;
                 selectAllBtn.title = 'Select / Deselect all keys in this object';
                 selectAllBtn.textContent = 'Select All';
-
-                selectAllBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    const childKeys = Object.keys(value);
-                    const allChildIds = childKeys.map(k => [...currentPathArray, { type: 'object', value: k }].map(p => p.type === 'array' ? `[${p.value}]` : p.value).join('.'));
-                    const areAllSelected = allChildIds.every(id => selectedFieldsMap.has(id));
-
-                    childKeys.forEach((k, idx) => {
-                        const childPathArray = [...currentPathArray, { type: 'object', value: k }];
-                        const childId = allChildIds[idx];
-                        const childVal = value[k];
-                        const childType = childVal === null ? 'null' : Array.isArray(childVal) ? 'array' : typeof childVal;
-                        if (areAllSelected) {
-                            selectedFieldsMap.delete(childId);
-                        } else {
-                            selectedFieldsMap.set(childId, {
-                                id: childId,
-                                key: k,
-                                pathArray: childPathArray,
-                                type: childType,
-                                value: childVal
-                            });
-                        }
-                    });
-                    refreshTreeSelectionVisuals();
-                    updateMultiCopyUI();
-                };
 
                 contentDiv.appendChild(selectAllBtn);
 
@@ -1772,32 +1729,28 @@
                 const childrenWrapper = document.createElement('div');
                 childrenWrapper.className = 'tree-line w-full ml-3 mt-0.5';
 
+                const objFragment = document.createDocumentFragment();
                 for (const k in value) {
                     const childResult = buildTree(k, value[k], currentPathArray, false, null, searchQuery, matchTracker);
-                    childrenWrapper.appendChild(childResult.element);
+                    objFragment.appendChild(childResult.element);
                     if (childResult.hasMatch) childrenMatched = true;
                 }
+                childrenWrapper.appendChild(objFragment);
 
                 const closeBracket = document.createElement('div');
+                closeBracket.setAttribute('data-action', 'toggle');
                 closeBracket.className = 'w-full ml-3 text-slate-600 dark:text-slate-400 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
                 closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span>}`;
 
                 wrapper.appendChild(childrenWrapper);
                 wrapper.appendChild(closeBracket);
 
-                const toggleTree = (e) => {
-                    if (e) e.stopPropagation();
-                    const isHidden = childrenWrapper.classList.toggle('hidden');
-                    closeBracket.classList.toggle('hidden');
+                if (searchQuery && !nodeMatched && !childrenMatched) {
+                    childrenWrapper.classList.add('hidden');
+                    closeBracket.classList.add('hidden');
                     const tBtn = rowDiv.querySelector('.toggle-btn');
-                    if (tBtn) tBtn.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-                };
-
-                rowDiv.querySelector('.toggle-btn')?.addEventListener('click', toggleTree);
-                rowDiv.querySelector('.bracket-btn')?.addEventListener('click', toggleTree);
-                closeBracket.addEventListener('click', toggleTree);
-
-                if (searchQuery && !nodeMatched && !childrenMatched) toggleTree();
+                    if (tBtn) tBtn.style.transform = 'rotate(-90deg)';
+                }
 
             } else {
                 let valClass = 'text-slate-700 dark:text-slate-300 font-mono';
@@ -2119,14 +2072,142 @@
                 }
             });
 
-            // 9. Search Handler
-            searchInput.addEventListener('input', (e) => {
-                if (currentJsonData) {
-                    displayJSON(currentJsonData, e.target.value);
+            // 8.5 Centralized Event Delegation for JSON Tree Display
+            const jsonDisplay = document.getElementById('json-display');
+
+            jsonDisplay.addEventListener('click', (e) => {
+                const target = e.target;
+
+                // 1. Inline Copy Button Click
+                const copyBtn = target.closest('[data-action="copy-inline"], .inline-copy-btn');
+                if (copyBtn) {
+                    e.stopPropagation();
+                    const row = copyBtn.closest('.node-row');
+                    const keyId = row ? (row.dataset.nodeKeyId || row._nodeKeyId) : null;
+                    const nodeInfo = keyId ? nodeStore.get(keyId) : null;
+                    if (nodeInfo) {
+                        const { paExpression } = computePathDetails(nodeInfo.pathArray);
+                        copyToClipboard(paExpression, `Copied: ${paExpression}`);
+                    }
+                    return;
+                }
+
+                // 2. Select All Keys in Object Button Click
+                const selectAllBtn = target.closest('[data-action="select-all-keys"], .select-all-keys-btn');
+                if (selectAllBtn) {
+                    e.stopPropagation();
+                    const row = selectAllBtn.closest('.node-row');
+                    const keyId = row ? (row.dataset.nodeKeyId || row._nodeKeyId) : null;
+                    const nodeInfo = keyId ? nodeStore.get(keyId) : null;
+                    if (nodeInfo && typeof nodeInfo.value === 'object' && nodeInfo.value !== null) {
+                        const val = nodeInfo.value;
+                        const childKeys = Object.keys(val);
+                        const allChildIds = childKeys.map(k => [...nodeInfo.pathArray, { type: 'object', value: k }].map(p => p.type === 'array' ? `[${p.value}]` : p.value).join('.'));
+                        const areAllSelected = allChildIds.every(id => selectedFieldsMap.has(id));
+
+                        childKeys.forEach((k, idx) => {
+                            const childPathArray = [...nodeInfo.pathArray, { type: 'object', value: k }];
+                            const childId = allChildIds[idx];
+                            const childVal = val[k];
+                            const childType = childVal === null ? 'null' : Array.isArray(childVal) ? 'array' : typeof childVal;
+                            if (areAllSelected) {
+                                selectedFieldsMap.delete(childId);
+                            } else {
+                                selectedFieldsMap.set(childId, {
+                                    id: childId,
+                                    key: k,
+                                    pathArray: childPathArray,
+                                    type: childType,
+                                    value: childVal
+                                });
+                            }
+                        });
+                        refreshTreeSelectionVisuals();
+                        updateMultiCopyUI();
+                    }
+                    return;
+                }
+
+                // 3. Toggle Tree Branch or Bracket Click
+                const toggleTarget = target.closest('.toggle-btn, .bracket-btn, [data-action="toggle"]');
+                if (toggleTarget) {
+                    e.stopPropagation();
+                    const parentWrapper = toggleTarget.closest('.group');
+                    if (parentWrapper) {
+                        const childrenWrapper = parentWrapper.querySelector(':scope > .tree-line');
+                        const closeBracket = parentWrapper.querySelector(':scope > div.bracket-btn') || parentWrapper.lastElementChild;
+                        const toggleBtn = parentWrapper.querySelector(':scope > .node-row .toggle-btn');
+                        if (childrenWrapper) {
+                            const isHidden = childrenWrapper.classList.toggle('hidden');
+                            if (closeBracket && closeBracket !== parentWrapper.firstElementChild) {
+                                closeBracket.classList.toggle('hidden', isHidden);
+                            }
+                            if (toggleBtn) {
+                                toggleBtn.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+                            }
+                        }
+                    }
+                    return;
+                }
+
+                // 4. Node Row Click (Update Inspector)
+                const nodeRow = target.closest('.node-row');
+                if (nodeRow) {
+                    if (target.matches('.node-checkbox, [type="checkbox"]')) {
+                        return;
+                    }
+                    e.stopPropagation();
+                    const keyId = nodeRow.dataset.nodeKeyId || nodeRow._nodeKeyId;
+                    const nodeInfo = keyId ? nodeStore.get(keyId) : null;
+                    if (nodeInfo) {
+                        updateInspector({
+                            pathArray: nodeInfo.pathArray,
+                            type: nodeInfo.type,
+                            value: nodeInfo.value,
+                            element: nodeRow
+                        });
+                    }
                 }
             });
 
+            // Delegated Change Handler for Multi-Select Checkboxes
+            jsonDisplay.addEventListener('change', (e) => {
+                const checkbox = e.target.closest('.node-checkbox');
+                if (!checkbox) return;
+                const nodeRow = checkbox.closest('.node-row');
+                const keyId = nodeRow ? (nodeRow.dataset.nodeKeyId || nodeRow._nodeKeyId) : null;
+                const nodeInfo = keyId ? nodeStore.get(keyId) : null;
+                if (!nodeInfo) return;
+
+                if (checkbox.checked) {
+                    selectedFieldsMap.set(keyId, {
+                        id: keyId,
+                        key: nodeInfo.fieldKey || nodeInfo.key,
+                        pathArray: nodeInfo.pathArray,
+                        type: nodeInfo.type,
+                        value: nodeInfo.value
+                    });
+                    if (nodeRow) nodeRow.classList.add('multi-selected');
+                } else {
+                    selectedFieldsMap.delete(keyId);
+                    if (nodeRow) nodeRow.classList.remove('multi-selected');
+                }
+                updateMultiCopyUI();
+            });
+
+            // 9. Search Handler (Debounced 150ms)
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value;
+                if (searchDebounceTimeout) clearTimeout(searchDebounceTimeout);
+                searchDebounceTimeout = setTimeout(() => {
+                    if (currentJsonData) {
+                        displayJSON(currentJsonData, query);
+                    }
+                }, 150);
+            });
+
             document.getElementById('clear-search-btn').addEventListener('click', () => {
+                if (searchDebounceTimeout) clearTimeout(searchDebounceTimeout);
                 searchInput.value = '';
                 if (currentJsonData) displayJSON(currentJsonData, '');
             });
@@ -2134,12 +2215,15 @@
             // 10. Expand All & Collapse All
             document.getElementById('expand-all-btn').addEventListener('click', () => {
                 document.querySelectorAll('#json-display .tree-line').forEach(line => line.classList.remove('hidden'));
-                document.querySelectorAll('#json-display .bracket-btn').forEach(btn => btn.parentElement.classList.remove('hidden'));
+                document.querySelectorAll('#json-display .bracket-btn').forEach(btn => btn.classList.remove('hidden'));
                 document.querySelectorAll('#json-display .toggle-btn').forEach(btn => btn.style.transform = 'rotate(0deg)');
             });
 
             document.getElementById('collapse-all-btn').addEventListener('click', () => {
                 document.querySelectorAll('#json-display .tree-line').forEach(line => line.classList.add('hidden'));
+                document.querySelectorAll('#json-display .bracket-btn').forEach(btn => {
+                    if (!btn.closest('.node-row')) btn.classList.add('hidden');
+                });
                 document.querySelectorAll('#json-display .toggle-btn').forEach(btn => btn.style.transform = 'rotate(-90deg)');
             });
 
