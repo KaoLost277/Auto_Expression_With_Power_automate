@@ -1,42 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoExpresso | JSON Viewer</title>
+    <title>AutoExpresso | Power Automate JSON Expression Studio</title>
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
-
         :root {
-            --bg-main: #1e1e1e;
-            --bg-elevated: #252526;
-            --bg-surface: #2d2d30;
-            --text-main: #d4d4d4;
-            --text-muted: #9da3ae;
-            --accent: #4fc1ff;
-            --panel-border: #3c3c3c;
+            --bg-body: #0d1117;
+            --bg-panel: #161b22;
+            --bg-surface: #21262d;
+            --border-color: #30363d;
         }
 
         body {
-            font-family: 'IBM Plex Sans', sans-serif;
-            background:
-                radial-gradient(circle at 20% -10%, rgba(79, 193, 255, 0.18), transparent 38%),
-                radial-gradient(circle at 100% 0%, rgba(12, 120, 180, 0.2), transparent 34%),
-                linear-gradient(165deg, #111214 0%, #1b1c1f 45%, #141517 100%);
-            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: #c9d1d9;
+        }
+
+        /* Subtle Minimal Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #484f58;
         }
 
         .tree-line {
-            border-left: 1px dashed #4b5563;
+            border-left: 1px solid #30363d;
             margin-left: 0.5rem;
-            padding-left: 1rem;
+            padding-left: 0.75rem;
         }
 
-        .glass-panel {
-            background: linear-gradient(155deg, rgba(37, 37, 38, 0.93), rgba(30, 30, 30, 0.95));
-            border: 1px solid var(--panel-border);
-            backdrop-filter: blur(10px);
+        .node-row {
+            transition: background-color 0.12s ease;
+            border-radius: 4px;
+        }
+
+        .node-row:hover {
+            background-color: #1f242c;
+        }
+
+        .node-row.selected {
+            background-color: #212836;
+            outline: 1px solid #388bfd;
         }
 
         #json-display {
@@ -44,88 +84,408 @@
         }
     </style>
 </head>
-<body class="min-h-screen p-4 sm:p-6">
-    <div class="max-w-6xl mx-auto glass-panel rounded-2xl shadow-2xl shadow-black/60 overflow-hidden">
-        <!-- Header & Controls -->
-        <div class="p-5 sm:p-6 border-b border-[#3c3c3c] bg-gradient-to-r from-[#2a2d2e] via-[#252526] to-[#1f1f1f] flex flex-col gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="shrink-0">
-                    <p class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide bg-sky-500/15 text-sky-300 border border-sky-500/30">Power Automate Helper</p>
-                    <h1 class="text-3xl sm:text-4xl font-bold text-slate-100 leading-tight">AutoExpresso</h1>
-                    <p class="text-sm text-slate-400">Parse JSON quickly and generate reliable Power Automate expressions.</p>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-900 selection:text-sky-100">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-[#161b22] border-b border-[#30363d] sticky top-0 z-40 px-4 lg:px-8 py-3">
+        <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-8 h-8 rounded-lg bg-[#21262d] border border-[#30363d] flex items-center justify-center text-sky-400">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm font-semibold tracking-tight text-white">AutoExpresso</h1>
+                        <span
+                            class="px-1.5 py-0.5 text-[10px] font-mono bg-[#21262d] text-slate-400 border border-[#30363d] rounded">v2.0</span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Power Automate JSON Expression Studio</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 w-full flex-wrap justify-end">
-                <!-- Power Automate action input -->
-                <div class="relative w-full sm:w-auto">
-                    <input type="text" id="pa-action-input" placeholder="PA Action e.g. outputs('Compose')" class="w-full sm:w-72 px-4 py-2 rounded-lg border border-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all duration-300 text-sm bg-[#1e1e1e] text-slate-100" title="Enter your action name to generate Power Automate expressions when copying" />
-                </div>
-                <label for="pa-wrap-expression" class="flex items-center gap-2 text-sm text-slate-300 select-none whitespace-nowrap">
-                    <input id="pa-wrap-expression" type="checkbox" class="h-4 w-4 rounded border-slate-500 bg-[#1e1e1e] text-sky-500 focus:ring-sky-500" />
-                    <span>Wrap copied value as <span class="font-mono">@{...}</span> (unchecked = plain expression)</span>
-                </label>
-                <!-- Search input -->
-                <div class="relative w-full sm:w-auto">
-                    <input type="text" id="search-input" placeholder="Search key or value..." class="w-full sm:w-64 px-4 py-2 rounded-lg border border-slate-600 bg-[#1e1e1e] text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 hidden transition-all duration-300 text-sm" />
-                </div>
-                <div class="flex gap-2 w-full sm:w-auto justify-end">
-                    <label for="file-upload" class="cursor-pointer bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg shadow transition duration-200 whitespace-nowrap inline-block text-sm">
-                        Upload JSON
+            <!-- Quick Global Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button id="quick-sample-btn"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span>Load Sample JSON</span>
+                </button>
+                <button id="quick-clear-btn"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-rose-300 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span class="hidden sm:inline">Clear</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN: Power Automate Action Deck & Input (5 Cols on large) -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- Card 1: Power Automate Base Action Configuration -->
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-4 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <label for="pa-action-input"
+                        class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                        </svg>
+                        Power Automate Action
                     </label>
-                    <input id="file-upload" type="file" accept=".json" class="hidden" />
-                    <button id="toggle-paste-btn" class="bg-[#3c3c3c] hover:bg-[#505050] text-white px-4 py-2 rounded-lg shadow transition duration-200 whitespace-nowrap inline-block text-sm">
-                        Paste Text
+                    <span class="text-[11px] text-slate-400">Target Prefix</span>
+                </div>
+
+                <!-- Input Box -->
+                <div>
+                    <input type="text" id="pa-action-input" value="body('Get_items')?['value']"
+                        placeholder="e.g. outputs('Compose') or body('Get_items')"
+                        class="w-full px-3 py-2 bg-[#0d1117] border border-[#30363d] rounded-md font-mono text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition"
+                        title="Enter your action name to generate Power Automate expressions when copying" />
+                </div>
+
+                <!-- Quick Action Chips -->
+                <div class="space-y-1.5">
+                    <span class="text-[11px] text-slate-400 font-medium">Quick Presets:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            data-preset="body('Get_items')?['value']">
+                            body('Get_items')
+                        </button>
+                        <button type="button"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            data-preset="outputs('Compose')">
+                            outputs('Compose')
+                        </button>
+                        <button type="button"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            data-preset="triggerOutputs()?['body']">
+                            triggerOutputs()
+                        </button>
+                        <button type="button"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            data-preset="items('Apply_to_each')">
+                            items('Apply_to_each')
+                        </button>
+                        <button type="button"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border border-[#30363d] cursor-pointer"
+                            data-preset="body('HTTP_Request')">
+                            body('HTTP_Request')
+                        </button>
+                        <button type="button"
+                            class="action-chip text-[11px] font-mono px-2 py-1 rounded bg-[#21262d] hover:bg-[#30363d] text-slate-400 hover:text-slate-200 border border-[#30363d] cursor-pointer"
+                            data-preset="">
+                            (Plain Path)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Wrapper Switcher -->
+                <div class="pt-2 border-t border-[#30363d] flex items-center justify-between">
+                    <label for="pa-wrap-expression" class="flex items-center gap-2 cursor-pointer select-none">
+                        <input id="pa-wrap-expression" type="checkbox" checked
+                            class="w-4 h-4 rounded border-[#30363d] bg-[#0d1117] text-sky-600 focus:ring-sky-500 focus:ring-offset-0" />
+                        <span class="text-xs text-slate-300">Wrap with <span
+                                class="font-mono text-sky-400 font-semibold">@{...}</span></span>
+                    </label>
+                    <span class="text-[11px] text-slate-400">Flow Action format</span>
+                </div>
+            </div>
+
+            <!-- Card 2: JSON Input, Drag & Drop & Editor -->
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl p-4 shadow-sm flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span
+                        class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        Source JSON Data
+                    </span>
+
+                    <!-- Upload Button -->
+                    <div>
+                        <input id="file-upload" type="file" accept=".json,.txt" class="hidden" />
+                        <label for="file-upload"
+                            class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#21262d] hover:bg-[#30363d] text-xs text-slate-300 border border-[#30363d] transition font-medium">
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                            </svg>
+                            Upload File
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Dropzone Textarea -->
+                <div id="drop-zone" class="relative border border-[#30363d] rounded-md bg-[#0d1117]">
+                    <textarea id="json-input-text" rows="12"
+                        class="w-full p-3 bg-transparent border-0 rounded-md focus:outline-none font-mono text-xs text-slate-200 placeholder-slate-600 resize-y leading-relaxed"
+                        placeholder="Paste JSON or Power Automate payload here..."></textarea>
+
+                    <div id="drop-hint"
+                        class="hidden absolute inset-0 bg-[#161b22]/95 border-2 border-sky-500 rounded-md flex flex-col items-center justify-center pointer-events-none text-sky-300">
+                        <p class="font-medium text-xs">Drop JSON file to parse</p>
+                    </div>
+                </div>
+
+                <!-- Editor Action Toolbar -->
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5">
+                        <button id="prettify-btn" type="button"
+                            class="px-2.5 py-1.5 text-xs text-slate-300 hover:text-white bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition font-medium cursor-pointer">
+                            Format JSON
+                        </button>
+                        <button id="clear-editor-btn" type="button"
+                            class="px-2.5 py-1.5 text-xs text-slate-400 hover:text-rose-300 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition cursor-pointer">
+                            Clear
+                        </button>
+                    </div>
+
+                    <button id="render-paste-btn" type="button"
+                        class="inline-flex items-center gap-2 px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs rounded-md transition cursor-pointer">
+                        Render JSON Tree
                     </button>
                 </div>
-            </div>
-        </div>
 
-        <!-- Paste Text Area (Hidden by default) -->
-        <div id="paste-area" class="hidden p-6 border-b border-[#3c3c3c] bg-[#1f1f1f] transition-all">
-            <textarea id="json-input-text" class="w-full h-40 p-3 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono text-sm bg-[#1e1e1e] text-slate-100" placeholder="Paste your JSON or Power Automate payload here..."></textarea>
-            <div class="mt-3 flex justify-end gap-3">
-                <button id="close-paste-btn" class="px-4 py-2 text-slate-300 hover:bg-[#2d2d30] rounded-lg transition duration-200">Cancel</button>
-                <button id="render-paste-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow transition duration-200">Render JSON</button>
-            </div>
-        </div>
+                <!-- Hidden compatibility hooks for existing rules -->
+                <div id="paste-area" class="hidden"></div>
+                <button id="toggle-paste-btn" class="hidden"></button>
+                <button id="close-paste-btn" class="hidden"></button>
 
-        <!-- Error Message Container -->
-        <div id="error-message" class="hidden bg-rose-500/15 border-l-4 border-rose-500 text-rose-200 p-4 m-6 rounded" role="alert">
-            <p class="font-bold">Error</p>
-            <p id="error-text">The provided content is not valid JSON.</p>
-        </div>
-
-        <!-- JSON Display Area -->
-        <div class="p-6 overflow-x-auto">
-            <div id="json-display" class="font-mono text-sm text-slate-100 bg-[#1e1e1e] p-4 rounded-xl min-h-[200px] border border-[#3c3c3c] shadow-inner shadow-black/30">
-                <span class="text-slate-500 italic">Upload a file or paste JSON to start.</span>
+                <!-- Error Container -->
+                <div id="error-message"
+                    class="hidden bg-rose-950/30 border border-rose-800 text-rose-300 p-3 rounded-md text-xs flex items-start gap-2"
+                    role="alert">
+                    <svg class="w-4 h-4 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <div>
+                        <p class="font-semibold text-rose-200">Invalid JSON Structure</p>
+                        <p id="error-text" class="text-rose-300/90 mt-0.5 font-mono text-[11px] break-all">Unable to
+                            parse payload.</p>
+                    </div>
+                </div>
             </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Interactive Tree Viewer & Live Inspector (7 Cols on large) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- Tree Container Panel -->
+            <div class="bg-[#161b22] border border-[#30363d] rounded-xl overflow-hidden flex flex-col shadow-sm">
+
+                <!-- Tree Toolbar Header -->
+                <div
+                    class="p-3 bg-[#161b22] border-b border-[#30363d] flex flex-wrap items-center justify-between gap-3">
+
+                    <!-- Search Box -->
+                    <div class="relative flex-1 min-w-[200px]">
+                        <div
+                            class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-500">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input type="text" id="search-input" placeholder="Filter key, value, or index..."
+                            class="w-full pl-8 pr-7 py-1.5 bg-[#0d1117] border border-[#30363d] rounded-md text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition font-mono" />
+                        <button id="clear-search-btn"
+                            class="hidden absolute inset-y-0 right-0 pr-2 flex items-center text-slate-500 hover:text-slate-300 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Controls: Search Counter + Expand/Collapse Buttons -->
+                    <div class="flex items-center gap-2">
+                        <span id="search-counter"
+                            class="hidden px-2 py-0.5 text-[11px] font-mono font-medium bg-[#21262d] text-amber-300 border border-[#30363d] rounded">
+                            0 matches
+                        </span>
+
+                        <div class="inline-flex rounded-md border border-[#30363d] bg-[#0d1117] p-0.5">
+                            <button id="expand-all-btn" type="button"
+                                class="px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white hover:bg-[#21262d] rounded transition cursor-pointer"
+                                title="Expand All Nodes">
+                                Expand All
+                            </button>
+                            <button id="collapse-all-btn" type="button"
+                                class="px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:text-white hover:bg-[#21262d] rounded transition cursor-pointer"
+                                title="Collapse All Nodes">
+                                Collapse All
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tree View Scroll Area -->
+                <div class="p-4 overflow-x-auto min-h-[420px] max-h-[640px] bg-[#0d1117]">
+                    <div id="json-display" class="font-mono text-xs text-slate-200">
+                        <div class="py-16 text-center text-slate-500">
+                            <p class="font-medium text-slate-400 text-sm">No JSON Payload Loaded</p>
+                            <p class="text-xs text-slate-500 mt-1">Paste JSON data on the left or click "Load Sample
+                                JSON".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Expression Inspector Bar (Bottom Deck) -->
+                <div id="inspector-bar" class="p-3.5 bg-[#161b22] border-t border-[#30363d] flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live
+                                Expression Inspector</span>
+                        </div>
+                        <div id="inspector-type-badge"
+                            class="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold bg-[#21262d] text-slate-400 border border-[#30363d]">
+                            Root Node
+                        </div>
+                    </div>
+
+                    <!-- Computed Formula Bar -->
+                    <div class="flex items-center gap-2 bg-[#0d1117] p-2 rounded-md border border-[#30363d]">
+                        <span class="text-slate-500 font-mono text-xs shrink-0 select-none pl-1">fx:</span>
+                        <input type="text" id="inspector-formula" readonly
+                            value="Select any key or value in the tree..."
+                            class="w-full bg-transparent font-mono text-xs text-sky-300 font-medium focus:outline-none truncate" />
+                        <button id="inspector-copy-btn" type="button"
+                            class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded transition shrink-0 cursor-pointer"
+                            title="Copy Power Automate Expression">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <!-- Breadcrumb Path Details -->
+                    <div class="flex items-center justify-between text-[11px] text-slate-400">
+                        <div class="flex items-center gap-1 overflow-hidden truncate">
+                            <span class="text-slate-500">Path:</span>
+                            <code id="inspector-path" class="text-slate-300 font-mono truncate">root</code>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="copy-plain-path-btn"
+                                class="text-slate-400 hover:text-sky-300 underline underline-offset-2 transition cursor-pointer">
+                                Copy Plain Path
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2.5 px-3.5 py-2.5 bg-[#161b22] text-slate-100 border border-[#30363d] rounded-lg shadow-lg max-w-md">
+        <div class="w-5 h-5 rounded bg-emerald-950 text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+        </div>
+        <div class="min-w-0">
+            <p class="text-xs font-medium text-white">Copied to Clipboard</p>
+            <p id="toast-message" class="text-[11px] font-mono text-slate-400 truncate max-w-[280px]">
+                body('Get_items')?['value']</p>
         </div>
     </div>
 
+    <!-- Power Automate JSON Logic & Interaction Engine -->
     <script>
+        const SAMPLE_JSON = {
+            "statusCode": 200,
+            "headers": {
+                "content-type": "application/json; charset=utf-8",
+                "x-ms-request-id": "e81d7f42-3a9b-4654-8022-75d1f855a9b1"
+            },
+            "body": {
+                "value": [
+                    {
+                        "@odata.etag": "\"2\"",
+                        "ItemInternalId": "101",
+                        "ID": 1,
+                        "Title": "Quarterly Financial Review",
+                        "Department": "Finance & Accounting",
+                        "Status": {
+                            "Value": "Approved",
+                            "Id": 2
+                        },
+                        "Budget": 150000.50,
+                        "IsActive": true,
+                        "Approvers": ["john.doe@company.com", "sarah.connor@company.com"],
+                        "Metadata": {
+                            "CreatedBy": "System_Admin",
+                            "Tags": ["Urgent", "Q3", "Report"]
+                        },
+                        "Notes": null
+                    },
+                    {
+                        "@odata.etag": "\"1\"",
+                        "ItemInternalId": "102",
+                        "ID": 2,
+                        "Title": "Cloud Infrastructure Upgrade",
+                        "Department": "Information Technology",
+                        "Status": {
+                            "Value": "In Progress",
+                            "Id": 1
+                        },
+                        "Budget": 84200.00,
+                        "IsActive": false,
+                        "Approvers": ["alex.smith@company.com"],
+                        "Metadata": {
+                            "CreatedBy": "DevOps_Lead",
+                            "Tags": ["Azure", "Migration"]
+                        },
+                        "Notes": "Scheduled for weekend maintenance"
+                    }
+                ],
+                "totalCount": 2,
+                "hasMore": false
+            }
+        };
+
         let currentJsonData = null;
+        let selectedNodeInfo = null;
+        let toastTimeout = null;
 
-        // --- Helper functions ---
+        // --- Core Helper Functions ---
 
-        // Repair incomplete JSON (for example from Power Automate payloads)
         function sanitizeJSON(rawText) {
             let text = rawText;
-            
-            // 1. Wrap unquoted Power Automate expressions
-            // Match @{...} or @function(...) patterns
             text = text.replace(/(:\s*)(@\{[^}]+\}|@[a-zA-Z0-9_().]+)/g, '$1"$2"');
-            
-            // 2. Remove trailing commas before ] or }
             text = text.replace(/,\s*([\]}])/g, '$1');
-            
             return text;
         }
 
-        // Prevent XSS by escaping HTML entities
         function escapeHTML(str) {
-            return str === null ? 'null' : str.toString().replace(/[&<>'"]/g, 
+            return str === null ? 'null' : str.toString().replace(/[&<>'"]/g,
                 tag => ({
                     '&': '&amp;',
                     '<': '&lt;',
@@ -140,11 +500,26 @@
             const escapedText = escapeHTML(text);
             if (!query) return { html: escapedText, matched: false };
             const regex = new RegExp(`(${escapeHTML(query)})`, 'gi');
-            const highlighted = escapedText.replace(regex, '<mark class="bg-yellow-300 text-black rounded px-1">$1</mark>');
+            const highlighted = escapedText.replace(regex, '<mark class="bg-amber-400 text-slate-950 font-medium rounded px-0.5">$1</mark>');
             return { html: highlighted, matched: highlighted !== escapedText };
         }
 
-        function copyToClipboard(text) {
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-16', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-16', 'opacity-0', 'pointer-events-none');
+            }, 2000);
+        }
+
+        function copyToClipboard(text, customToastMsg) {
+            if (!text) return;
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -153,6 +528,7 @@
             textarea.select();
             try {
                 document.execCommand('copy');
+                showToast(customToastMsg || text);
             } catch (err) {
                 console.error('Copy failed', err);
             }
@@ -170,87 +546,128 @@
             document.getElementById('error-message').classList.add('hidden');
         }
 
-        // --- Parse and render ---
+        // --- Path Computation for Power Automate ---
 
-        function processAndDisplay(rawText) {
-            try {
-                // Sanitize text before parsing
-                const cleanText = sanitizeJSON(rawText);
-                currentJsonData = JSON.parse(cleanText);
-                
-                const searchInput = document.getElementById('search-input');
-                searchInput.classList.remove('hidden');
-                searchInput.value = ''; 
-                
-                displayJSON(currentJsonData);
-                hideError();
-                document.getElementById('paste-area').classList.add('hidden');
-            } catch (error) {
-                // Show parser details to make malformed input easier to diagnose
-                showError(`Unable to parse JSON: ${error.message}`);
-                document.getElementById('json-display').innerHTML = '<span class="text-slate-500 italic">No data</span>';
-                currentJsonData = null;
-                document.getElementById('search-input').classList.add('hidden');
+        function computePathDetails(pathArray) {
+            let displayPath = pathArray.map((p, i) => {
+                if (p.type === 'array') return `[${p.value}]`;
+                if (i === 0) return p.value;
+                return `.${p.value}`;
+            }).join('');
+            if (!displayPath) displayPath = 'root';
+
+            const paBase = document.getElementById('pa-action-input').value.trim();
+            const wrapAsExpression = document.getElementById('pa-wrap-expression').checked;
+
+            if (!paBase) {
+                return { displayPath: displayPath, paExpression: displayPath };
+            }
+
+            if (pathArray.length === 0) {
+                const expr = wrapAsExpression ? `@{${paBase}}` : paBase;
+                return { displayPath: displayPath, paExpression: expr };
+            }
+
+            let paSuffix = pathArray.map(p => {
+                if (p.type === 'array') return `?[${p.value}]`;
+                const escapedKey = p.value.toString().replace(/'/g, "''");
+                return `?['${escapedKey}']`;
+            }).join('');
+
+            const fullExpr = paBase + paSuffix;
+            const finalPA = wrapAsExpression ? `@{${fullExpr}}` : fullExpr;
+
+            return { displayPath: displayPath, paExpression: finalPA };
+        }
+
+        function updateInspector(nodeInfo) {
+            if (!nodeInfo) return;
+            selectedNodeInfo = nodeInfo;
+
+            const { displayPath, paExpression } = computePathDetails(nodeInfo.pathArray);
+
+            document.getElementById('inspector-formula').value = paExpression;
+            document.getElementById('inspector-path').textContent = displayPath;
+
+            const badge = document.getElementById('inspector-type-badge');
+            badge.textContent = nodeInfo.type;
+
+            if (nodeInfo.type === 'string') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-emerald-400 border border-[#30363d]';
+            else if (nodeInfo.type === 'number') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-amber-400 border border-[#30363d]';
+            else if (nodeInfo.type === 'boolean') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-pink-400 border border-[#30363d]';
+            else if (nodeInfo.type === 'array') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-sky-400 border border-[#30363d]';
+            else if (nodeInfo.type === 'object') badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-indigo-400 border border-[#30363d]';
+            else badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#21262d] text-slate-400 border border-[#30363d]';
+
+            document.querySelectorAll('.node-row.selected').forEach(el => el.classList.remove('selected'));
+            if (nodeInfo.element) {
+                nodeInfo.element.classList.add('selected');
             }
         }
 
-        // --- Event listeners ---
+        // --- JSON Parsing and Rendering ---
 
-        // 1. File upload handler
-        document.getElementById('file-upload').addEventListener('change', function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                processAndDisplay(e.target.result);
-            };
-            reader.readAsText(file);
-            // Clear input so the same file can be uploaded again
-            event.target.value = '';
-        });
+        function processAndDisplay(rawText) {
+            try {
+                if (!rawText || !rawText.trim()) {
+                    showError('Please paste or upload JSON content.');
+                    return;
+                }
+                const cleanText = sanitizeJSON(rawText);
+                currentJsonData = JSON.parse(cleanText);
 
-        // 2. Paste section handlers
-        const pasteArea = document.getElementById('paste-area');
-        const jsonInputText = document.getElementById('json-input-text');
+                hideError();
+                const searchQuery = document.getElementById('search-input').value;
+                displayJSON(currentJsonData, searchQuery);
 
-        document.getElementById('toggle-paste-btn').addEventListener('click', () => {
-            pasteArea.classList.toggle('hidden');
-            if (!pasteArea.classList.contains('hidden')) jsonInputText.focus();
-        });
+                updateInspector({
+                    pathArray: [],
+                    type: Array.isArray(currentJsonData) ? 'array' : typeof currentJsonData,
+                    value: currentJsonData,
+                    element: null
+                });
 
-        document.getElementById('close-paste-btn').addEventListener('click', () => {
-            pasteArea.classList.add('hidden');
-        });
-
-        document.getElementById('render-paste-btn').addEventListener('click', () => {
-            const rawText = jsonInputText.value.trim();
-            if (rawText) processAndDisplay(rawText);
-        });
-
-        // 3. Search input handler
-        document.getElementById('search-input').addEventListener('input', function(event) {
-            if (currentJsonData) displayJSON(currentJsonData, event.target.value);
-        });
-
-        // --- DOM tree builder ---
+            } catch (error) {
+                showError(`JSON Parse Error: ${error.message}`);
+                document.getElementById('json-display').innerHTML = `
+                    <div class="py-12 text-center text-rose-400 font-mono text-xs">
+                        <p class="font-semibold">Unable to parse JSON</p>
+                        <p class="text-slate-400 mt-1">${escapeHTML(error.message)}</p>
+                    </div>
+                `;
+                currentJsonData = null;
+            }
+        }
 
         function displayJSON(data, searchQuery = '') {
             const displayContainer = document.getElementById('json-display');
-            displayContainer.innerHTML = ''; 
-            // Use an array path model for more accurate Power Automate expression generation
-            const { element } = buildTree("root", data, [], false, null, searchQuery.trim());
+            displayContainer.innerHTML = '';
+
+            let matchTracker = { count: 0 };
+            const { element } = buildTree("root", data, [], false, null, searchQuery.trim(), matchTracker);
             displayContainer.appendChild(element);
+
+            const counterPill = document.getElementById('search-counter');
+            const clearSearchBtn = document.getElementById('clear-search-btn');
+            if (searchQuery.trim()) {
+                counterPill.classList.remove('hidden');
+                clearSearchBtn.classList.remove('hidden');
+                counterPill.textContent = `${matchTracker.count} match${matchTracker.count === 1 ? '' : 'es'}`;
+            } else {
+                counterPill.classList.add('hidden');
+                clearSearchBtn.classList.add('hidden');
+            }
         }
 
-        // Build tree recursively with full Power Automate path support
-        function buildTree(key, value, pathArray = [], isArrayItem = false, index = null, searchQuery = '') {
+        // --- Recursive Interactive Tree Builder ---
+
+        function buildTree(key, value, pathArray = [], isArrayItem = false, index = null, searchQuery = '', matchTracker = { count: 0 }) {
             const wrapper = document.createElement('div');
-            wrapper.className = 'my-1 ml-4 relative group flex flex-wrap items-start';
+            wrapper.className = 'my-0.5 relative group font-mono text-xs';
 
             let nodeMatched = false;
             let childrenMatched = false;
 
-            // 1. Build current path as an array
             let currentPathArray = [...pathArray];
             if (key !== null && key !== "root") {
                 currentPathArray.push({ type: 'object', value: key });
@@ -258,170 +675,328 @@
                 currentPathArray.push({ type: 'array', value: index });
             }
 
-            // Build default display path
-            let displayPath = currentPathArray.map((p, i) => {
-                if (p.type === 'array') return `[${p.value}]`;
-                if (i === 0) return p.value;
-                return `.${p.value}`;
-            }).join('');
-            if (!displayPath) displayPath = 'root';
-
-            // 2. Search matching checks
             const keyDisplay = key !== null && key !== "root" ? key : '';
             const keyHighlight = highlightText(keyDisplay, searchQuery);
-            if (keyHighlight.matched) nodeMatched = true;
+            if (keyHighlight.matched) {
+                nodeMatched = true;
+                matchTracker.count++;
+            }
 
-            const valHighlight = typeof value !== 'object' || value === null 
-                ? highlightText(value, searchQuery) 
+            const valHighlight = (typeof value !== 'object' || value === null)
+                ? highlightText(value, searchQuery)
                 : { html: '', matched: false };
-            if (valHighlight.matched) nodeMatched = true;
+            if (valHighlight.matched) {
+                nodeMatched = true;
+                matchTracker.count++;
+            }
 
-            const toggleBtnHtml = typeof value === 'object' && value !== null 
-                ? `<span class="toggle-btn inline-block w-4 cursor-pointer text-slate-500 hover:text-sky-300 select-none text-xs mr-1 transition-transform" style="transform: rotate(0deg);">▼</span>` 
-                : `<span class="inline-block w-4 mr-1"></span>`;
+            const isCollapsible = typeof value === 'object' && value !== null;
+            const toggleBtnHtml = isCollapsible
+                ? `<button type="button" class="toggle-btn w-4 h-4 flex items-center justify-center text-slate-500 hover:text-sky-400 cursor-pointer select-none transition-transform duration-150 mr-1 shrink-0" style="transform: rotate(0deg);">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                   </button>`
+                : `<span class="inline-block w-4 h-4 mr-1 shrink-0"></span>`;
 
             let prefixText = '';
             if (isArrayItem && index !== null) {
-                prefixText = `<span class="text-sky-300 font-bold bg-sky-500/20 px-1 rounded mr-1">[${index}]</span><span class="text-slate-400 mr-2">:</span>`;
+                prefixText = `<span class="text-sky-400 font-medium bg-[#21262d] px-1 py-0.2 rounded text-[11px] mr-1.5 select-none">[${index}]</span><span class="text-slate-500 mr-1.5">:</span>`;
             } else if (key !== null && key !== "root") {
-                prefixText = `<span class="text-violet-300 font-semibold">"${searchQuery ? keyHighlight.html : escapeHTML(key)}"</span><span class="text-slate-400 mx-2">:</span>`;
+                prefixText = `<span class="text-indigo-300 font-medium font-mono hover:text-indigo-200">"${searchQuery ? keyHighlight.html : escapeHTML(key)}"</span><span class="text-slate-500 mx-1.5">:</span>`;
             }
 
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'flex-1 min-w-0 flex items-start';
-            
-            const copyBtn = document.createElement('button');
-            // Keep copy icon in a fixed-width leading column
-            copyBtn.className = 'mr-2 text-slate-500 hover:text-sky-300 opacity-0 group-hover:opacity-100 transition-opacity focus:outline-none flex-shrink-0 mt-1 cursor-pointer w-4 flex items-center justify-center';
-            copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
-            
-            // Compute copy text from the latest state at hover/click time
-            const getFinalCopyText = () => {
-                const paBase = document.getElementById('pa-action-input').value.trim();
-                const wrapAsExpression = document.getElementById('pa-wrap-expression').checked;
-                if (!paBase) return displayPath; // Fall back to plain path when base action is empty
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'node-row flex items-center py-0.5 px-1.5 rounded cursor-pointer';
 
-                if (currentPathArray.length === 0) {
-                    return wrapAsExpression ? `@{${paBase}}` : paBase;
-                }
+            const inlineCopyBtn = document.createElement('button');
+            inlineCopyBtn.type = 'button';
+            inlineCopyBtn.className = 'opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-sky-300 hover:bg-[#21262d] rounded transition mr-1 shrink-0 cursor-pointer';
+            inlineCopyBtn.title = 'Copy PA Expression';
+            inlineCopyBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
 
-                // Convert path segments to Power Automate format
-                let paSuffix = currentPathArray.map(p => {
-                    if (p.type === 'array') return `?[${p.value}]`;
-                    // Escape single quotes in object keys, e.g. O'Connor -> O''Connor
-                    const escapedKey = p.value.toString().replace(/'/g, "''");
-                    return `?['${escapedKey}']`;
-                }).join('');
-                
-                const paExpression = paBase + paSuffix;
-                return wrapAsExpression ? `@{${paExpression}}` : paExpression;
-            };
+            const nodeType = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
 
-            // Update tooltip text before click
-            copyBtn.addEventListener('mouseenter', () => {
-                const isPA = document.getElementById('pa-action-input').value.trim() !== '';
-                copyBtn.title = (isPA ? 'Copy PA expression: ' : 'Copy path: ') + getFinalCopyText();
-            });
-
-            // Copy action
-            copyBtn.onclick = (e) => {
+            const handleNodeClick = (e) => {
                 e.stopPropagation();
-                copyToClipboard(getFinalCopyText());
-                copyBtn.classList.add('text-green-500');
-                setTimeout(() => copyBtn.classList.remove('text-green-500'), 1000);
+                updateInspector({
+                    pathArray: currentPathArray,
+                    type: nodeType,
+                    value: value,
+                    element: rowDiv
+                });
             };
 
-            // 6. Render by value type
+            rowDiv.addEventListener('click', handleNodeClick);
+
+            inlineCopyBtn.onclick = (e) => {
+                e.stopPropagation();
+                const { paExpression } = computePathDetails(currentPathArray);
+                copyToClipboard(paExpression, `Copied: ${paExpression}`);
+            };
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'flex-1 min-w-0 flex items-center flex-wrap';
+
             if (value === null) {
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-500 italic">${searchQuery ? valHighlight.html : 'null'}</span>`;
-                // Append copy button first so it stays in the leading position
-                wrapper.appendChild(copyBtn);
-                wrapper.appendChild(contentDiv);
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-500 italic font-mono">${searchQuery ? valHighlight.html : 'null'}</span>`;
+                rowDiv.appendChild(inlineCopyBtn);
+                rowDiv.appendChild(contentDiv);
+                wrapper.appendChild(rowDiv);
+
             } else if (Array.isArray(value)) {
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">[</span> <span class="text-xs text-slate-500 ml-1">// ${value.length} items</span>`;
-                wrapper.appendChild(copyBtn);
-                wrapper.appendChild(contentDiv);
-                
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-300 font-medium hover:text-sky-300 bracket-btn cursor-pointer">[</span> <span class="text-[11px] text-slate-500 font-normal ml-1.5 select-none">// ${value.length} items</span>`;
+                rowDiv.appendChild(inlineCopyBtn);
+                rowDiv.appendChild(contentDiv);
+                wrapper.appendChild(rowDiv);
+
                 const childrenWrapper = document.createElement('div');
-                childrenWrapper.className = 'tree-line w-full ml-4'; 
-                
+                childrenWrapper.className = 'tree-line w-full ml-3 mt-0.5';
+
                 value.forEach((item, idx) => {
-                    const childResult = buildTree(null, item, currentPathArray, true, idx, searchQuery);
+                    const childResult = buildTree(null, item, currentPathArray, true, idx, searchQuery, matchTracker);
                     childrenWrapper.appendChild(childResult.element);
                     if (childResult.hasMatch) childrenMatched = true;
                 });
-                
+
                 const closeBracket = document.createElement('div');
-                closeBracket.className = 'w-full ml-4';
-                closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span><span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">]</span>`;
-                
+                closeBracket.className = 'w-full ml-3 text-slate-400 font-medium hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
+                closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span>]`;
+
                 wrapper.appendChild(childrenWrapper);
                 wrapper.appendChild(closeBracket);
-                
-                const setupToggle = () => {
+
+                const toggleTree = (e) => {
+                    if (e) e.stopPropagation();
                     const isHidden = childrenWrapper.classList.toggle('hidden');
                     closeBracket.classList.toggle('hidden');
-                    const tBtn = contentDiv.querySelector('.toggle-btn');
+                    const tBtn = rowDiv.querySelector('.toggle-btn');
                     if (tBtn) tBtn.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
                 };
-                
-                contentDiv.querySelector('.toggle-btn')?.addEventListener('click', setupToggle);
-                contentDiv.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
-                closeBracket.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
 
-                if (searchQuery && !nodeMatched && !childrenMatched) setupToggle();
+                rowDiv.querySelector('.toggle-btn')?.addEventListener('click', toggleTree);
+                rowDiv.querySelector('.bracket-btn')?.addEventListener('click', toggleTree);
+                closeBracket.addEventListener('click', toggleTree);
+
+                if (searchQuery && !nodeMatched && !childrenMatched) toggleTree();
 
             } else if (typeof value === 'object') {
-                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">{</span>`;
-                wrapper.appendChild(copyBtn);
-                wrapper.appendChild(contentDiv);
-                
+                const keysCount = Object.keys(value).length;
+                contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-300 font-medium hover:text-sky-300 bracket-btn cursor-pointer">{</span> <span class="text-[11px] text-slate-500 font-normal ml-1.5 select-none">// ${keysCount} keys</span>`;
+                rowDiv.appendChild(inlineCopyBtn);
+                rowDiv.appendChild(contentDiv);
+                wrapper.appendChild(rowDiv);
+
                 const childrenWrapper = document.createElement('div');
-                childrenWrapper.className = 'tree-line w-full ml-4';
-                
+                childrenWrapper.className = 'tree-line w-full ml-3 mt-0.5';
+
                 for (const k in value) {
-                    const childResult = buildTree(k, value[k], currentPathArray, false, null, searchQuery);
+                    const childResult = buildTree(k, value[k], currentPathArray, false, null, searchQuery, matchTracker);
                     childrenWrapper.appendChild(childResult.element);
                     if (childResult.hasMatch) childrenMatched = true;
                 }
-                
+
                 const closeBracket = document.createElement('div');
-                closeBracket.className = 'w-full ml-4';
-                closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span><span class="text-slate-200 font-bold cursor-pointer hover:text-sky-300 bracket-btn">}</span>`;
-                
+                closeBracket.className = 'w-full ml-3 text-slate-400 font-medium hover:text-sky-300 bracket-btn cursor-pointer py-0.5';
+                closeBracket.innerHTML = `<span class="inline-block w-4 mr-1"></span>}`;
+
                 wrapper.appendChild(childrenWrapper);
                 wrapper.appendChild(closeBracket);
-                
-                const setupToggle = () => {
+
+                const toggleTree = (e) => {
+                    if (e) e.stopPropagation();
                     const isHidden = childrenWrapper.classList.toggle('hidden');
                     closeBracket.classList.toggle('hidden');
-                    const tBtn = contentDiv.querySelector('.toggle-btn');
+                    const tBtn = rowDiv.querySelector('.toggle-btn');
                     if (tBtn) tBtn.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
                 };
-                
-                contentDiv.querySelector('.toggle-btn')?.addEventListener('click', setupToggle);
-                contentDiv.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
-                closeBracket.querySelector('.bracket-btn')?.addEventListener('click', setupToggle);
 
-                if (searchQuery && !nodeMatched && !childrenMatched) setupToggle();
+                rowDiv.querySelector('.toggle-btn')?.addEventListener('click', toggleTree);
+                rowDiv.querySelector('.bracket-btn')?.addEventListener('click', toggleTree);
+                closeBracket.addEventListener('click', toggleTree);
+
+                if (searchQuery && !nodeMatched && !childrenMatched) toggleTree();
 
             } else {
                 let valClass = '';
-                if (typeof value === 'string') valClass = 'text-emerald-300';
-                else if (typeof value === 'number') valClass = 'text-amber-300';
-                else if (typeof value === 'boolean') valClass = 'text-rose-300 font-semibold';
-                
-                const displayVal = typeof value === 'string' 
-                    ? `"${searchQuery ? valHighlight.html : escapeHTML(value)}"` 
+                if (typeof value === 'string') valClass = 'text-emerald-400 font-mono';
+                else if (typeof value === 'number') valClass = 'text-amber-400 font-mono';
+                else if (typeof value === 'boolean') valClass = 'text-pink-400 font-mono';
+
+                const displayVal = typeof value === 'string'
+                    ? `"${searchQuery ? valHighlight.html : escapeHTML(value)}"`
                     : (searchQuery ? valHighlight.html : escapeHTML(value));
-                
+
                 contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="${valClass} break-all">${displayVal}</span>`;
-                wrapper.appendChild(copyBtn);
-                wrapper.appendChild(contentDiv);
+                rowDiv.appendChild(inlineCopyBtn);
+                rowDiv.appendChild(contentDiv);
+                wrapper.appendChild(rowDiv);
             }
 
             return { element: wrapper, hasMatch: nodeMatched || childrenMatched };
         }
+
+        // --- Event Listeners & Interactive Wiring ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const jsonInputText = document.getElementById('json-input-text');
+            const paActionInput = document.getElementById('pa-action-input');
+            const paWrapExpression = document.getElementById('pa-wrap-expression');
+            const searchInput = document.getElementById('search-input');
+            const dropZone = document.getElementById('drop-zone');
+            const dropHint = document.getElementById('drop-hint');
+
+            // 1. Action Presets Click
+            document.querySelectorAll('.action-chip').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    paActionInput.value = btn.getAttribute('data-preset');
+                    if (selectedNodeInfo) updateInspector(selectedNodeInfo);
+                });
+            });
+
+            paActionInput.addEventListener('input', () => {
+                if (selectedNodeInfo) updateInspector(selectedNodeInfo);
+            });
+
+            paWrapExpression.addEventListener('change', () => {
+                if (selectedNodeInfo) updateInspector(selectedNodeInfo);
+            });
+
+            // 2. Render JSON Button
+            document.getElementById('render-paste-btn').addEventListener('click', () => {
+                const text = jsonInputText.value.trim();
+                processAndDisplay(text);
+            });
+
+            // 3. Format / Prettify JSON Button
+            document.getElementById('prettify-btn').addEventListener('click', () => {
+                const raw = jsonInputText.value.trim();
+                if (!raw) return;
+                try {
+                    const clean = sanitizeJSON(raw);
+                    const parsed = JSON.parse(clean);
+                    jsonInputText.value = JSON.stringify(parsed, null, 2);
+                    hideError();
+                } catch (e) {
+                    showError('Cannot format: ' + e.message);
+                }
+            });
+
+            // 4. Clear Editor
+            document.getElementById('clear-editor-btn').addEventListener('click', () => {
+                jsonInputText.value = '';
+            });
+
+            // 5. Quick Sample Buttons
+            const loadSample = () => {
+                jsonInputText.value = JSON.stringify(SAMPLE_JSON, null, 2);
+                paActionInput.value = "body('Get_items')?['value']";
+                processAndDisplay(jsonInputText.value);
+            };
+            document.getElementById('quick-sample-btn').addEventListener('click', loadSample);
+
+            // 6. Quick Clear Global
+            document.getElementById('quick-clear-btn').addEventListener('click', () => {
+                jsonInputText.value = '';
+                document.getElementById('json-display').innerHTML = `
+                    <div class="py-16 text-center text-slate-500">
+                        <p class="font-medium text-slate-400 text-sm">No JSON Payload Loaded</p>
+                        <p class="text-xs text-slate-500 mt-1">Paste your JSON data on the left or click "Load Sample JSON".</p>
+                    </div>
+                `;
+                currentJsonData = null;
+                document.getElementById('inspector-formula').value = 'Select any key or value in the tree...';
+                document.getElementById('inspector-path').textContent = 'root';
+                document.getElementById('inspector-type-badge').textContent = 'None';
+                hideError();
+            });
+
+            // 7. File Upload Handler
+            document.getElementById('file-upload').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    jsonInputText.value = evt.target.result;
+                    processAndDisplay(evt.target.result);
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            // 8. Drag and Drop support
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropHint.classList.remove('hidden');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropHint.classList.add('hidden');
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    const file = files[0];
+                    const reader = new FileReader();
+                    reader.onload = (evt) => {
+                        jsonInputText.value = evt.target.result;
+                        processAndDisplay(evt.target.result);
+                    };
+                    reader.readAsText(file);
+                }
+            });
+
+            // 9. Search Handler
+            searchInput.addEventListener('input', (e) => {
+                if (currentJsonData) {
+                    displayJSON(currentJsonData, e.target.value);
+                }
+            });
+
+            document.getElementById('clear-search-btn').addEventListener('click', () => {
+                searchInput.value = '';
+                if (currentJsonData) displayJSON(currentJsonData, '');
+            });
+
+            // 10. Expand All & Collapse All
+            document.getElementById('expand-all-btn').addEventListener('click', () => {
+                document.querySelectorAll('#json-display .tree-line').forEach(line => line.classList.remove('hidden'));
+                document.querySelectorAll('#json-display .bracket-btn').forEach(btn => btn.parentElement.classList.remove('hidden'));
+                document.querySelectorAll('#json-display .toggle-btn').forEach(btn => btn.style.transform = 'rotate(0deg)');
+            });
+
+            document.getElementById('collapse-all-btn').addEventListener('click', () => {
+                document.querySelectorAll('#json-display .tree-line').forEach(line => line.classList.add('hidden'));
+                document.querySelectorAll('#json-display .toggle-btn').forEach(btn => btn.style.transform = 'rotate(-90deg)');
+            });
+
+            // 11. Inspector Copy Buttons
+            document.getElementById('inspector-copy-btn').addEventListener('click', () => {
+                const formula = document.getElementById('inspector-formula').value;
+                if (formula && !formula.startsWith('Select any')) {
+                    copyToClipboard(formula, `Copied: ${formula}`);
+                }
+            });
+
+            document.getElementById('copy-plain-path-btn').addEventListener('click', () => {
+                const path = document.getElementById('inspector-path').textContent;
+                if (path) {
+                    copyToClipboard(path, `Copied Plain Path: ${path}`);
+                }
+            });
+
+            // Auto-load sample on first visit
+            loadSample();
+        });
     </script>
 </body>
+
 </html>
