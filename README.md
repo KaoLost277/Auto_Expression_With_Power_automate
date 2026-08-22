@@ -39,21 +39,21 @@ flowchart TD
     classDef output fill:#10b981,stroke:#059669,stroke-width:2px,color:#fff;
     classDef action fill:#f59e0b,stroke:#d97706,stroke-width:2px,color:#fff;
 
-    A[📥 Raw JSON Payload\nFile / Clipboard / Dirty text]:::input --> B[🛡️ Tolerant Parser Engine\nSanitize Trailing Commas & Escapes]:::engine
-    B --> C[🌳 Reactive AST Tree Renderer\nFilter, Highlight & Multi-Select]:::engine
+    A["📥 Raw JSON Payload<br/>File / Clipboard / Dirty text"]:::input --> B["🛡️ Tolerant Parser Engine<br/>Sanitize Trailing Commas & Escapes"]:::engine
+    B --> C["🌳 Reactive AST Tree Renderer<br/>Filter, Highlight & Multi-Select"]:::engine
     
-    C --> D{🎯 Configured Target}
+    C --> D{"🎯 Configured Target"}
     
-    D -->|Empty Prefix| E[Plain Dot / Array Path\nitems[0].user.name]:::output
-    D -->|PA Action Prefix| F[⚡ Power Automate Expression Engine]:::action
+    D -->|Empty Prefix| E["Plain Dot / Array Path<br/>items[0].user.name"]:::output
+    D -->|PA Action Prefix| F["⚡ Power Automate Expression Engine"]:::action
     
-    F --> G1[Standard Safe Access\noutputs\('Compose'\)?\['user'\]?\['name'\]]:::output
-    F --> G2[Wrapped Expression\n@\{outputs\('Compose'\)?\['user'\]\}]:::output
-    F --> G3[Null-Safe Fallback\nif\(empty\(...\), '', ...\)]:::output
-    F --> G4[Batch Multi-Copy\nMerged JSON / Comma List]:::output
+    F --> G1["Standard Safe Access<br/>outputs('Compose')?['user']?['name']"]:::output
+    F --> G2["Wrapped Expression<br/>@{outputs('Compose')?['user']}"]:::output
+    F --> G3["Null-Safe Fallback<br/>if(empty(...), '', ...)"]:::output
+    F --> G4["Batch Multi-Copy<br/>Merged JSON / Comma List"]:::output
 
-    C --> H[📐 Schema Synthesizer]:::action
-    H --> I[📑 JSON Schema for 'Parse JSON' Action]:::output
+    C --> H["📐 Schema Synthesizer"]:::action
+    H --> I["📑 JSON Schema for Parse JSON Action"]:::output
 ```
 
 ---
