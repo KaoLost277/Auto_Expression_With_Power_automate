@@ -121,6 +121,22 @@
             outline: 1px solid #388bfd;
         }
 
+        .node-row.multi-selected {
+            background-color: rgba(14, 165, 233, 0.08);
+        }
+
+        html.dark .node-row.multi-selected {
+            background-color: rgba(56, 139, 253, 0.12);
+        }
+
+        .node-row.multi-selected:hover {
+            background-color: rgba(14, 165, 233, 0.15);
+        }
+
+        html.dark .node-row.multi-selected:hover {
+            background-color: rgba(56, 139, 253, 0.2);
+        }
+
         #json-display {
             font-family: 'JetBrains Mono', monospace;
         }
@@ -377,12 +393,22 @@
                         </button>
                     </div>
 
-                    <!-- Controls: Search Counter + Expand/Collapse Buttons -->
+                    <!-- Controls: Search Counter + Multi-Select + Expand/Collapse Buttons -->
                     <div class="flex items-center gap-2">
                         <span id="search-counter"
                             class="hidden px-2 py-0.5 text-[11px] font-mono font-medium bg-amber-50 dark:bg-[#21262d] text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-[#30363d] rounded">
                             0 matches
                         </span>
+
+                        <!-- Multi-Select Mode Toggle -->
+                        <button id="toggle-multi-select-btn" type="button"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-[#21262d] hover:bg-slate-50 dark:hover:bg-[#30363d] border border-slate-200 dark:border-[#30363d] rounded transition cursor-pointer shadow-xs"
+                            title="Toggle Multi-Select Mode">
+                            <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            <span>Multi-Select</span>
+                        </button>
 
                         <div class="inline-flex rounded-md border border-slate-200 dark:border-[#30363d] bg-slate-50 dark:bg-[#0d1117] p-0.5">
                             <button id="expand-all-btn" type="button"
@@ -460,6 +486,138 @@
         </section>
     </main>
 
+    <!-- Floating Multi-Copy Action Bar -->
+    <div id="multi-copy-bar"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-45 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-4 py-2.5 bg-white/95 dark:bg-[#161b22]/95 backdrop-blur-md border border-slate-200 dark:border-[#30363d] rounded-xl shadow-2xl">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            <span id="selected-count-badge" class="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                0 fields selected
+            </span>
+        </div>
+        <div class="h-4 w-px bg-slate-200 dark:bg-[#30363d]"></div>
+        <div class="flex items-center gap-2">
+            <button id="quick-multi-copy-btn" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded-lg transition shadow-xs hover:shadow cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                <span>Copy Schema</span>
+            </button>
+            <button id="open-multi-preview-btn" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg border border-slate-200 dark:border-[#30363d] transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span>Preview</span>
+            </button>
+            <button id="clear-selection-btn" type="button"
+                class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-[#21262d] rounded-md transition cursor-pointer"
+                title="Clear Selection">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Multi-Copy Preview & Customization Modal -->
+    <div id="multi-copy-modal"
+        class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] rounded-xl shadow-2xl max-w-2xl w-full flex flex-col overflow-hidden animate-in fade-in zoom-in duration-150">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-[#30363d] flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-sky-50 dark:bg-[#21262d] border border-sky-200 dark:border-[#30363d] flex items-center justify-center text-sky-600 dark:text-sky-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900 dark:text-white">Multi-Copy Schema Generator</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Power Automate JSON payload mapping</p>
+                    </div>
+                </div>
+                <button id="close-modal-btn" type="button"
+                    class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#21262d] rounded-lg transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body / Settings Deck -->
+            <div class="p-5 flex flex-col gap-4">
+                <!-- Settings Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-slate-50 dark:bg-[#0d1117] p-3.5 rounded-lg border border-slate-200 dark:border-[#30363d]">
+                    <!-- Prefix Selector -->
+                    <div>
+                        <label for="modal-prefix-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                            Target Prefix
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="modal-prefix-input" value="item()"
+                                class="w-full px-2.5 py-1.5 bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#30363d] rounded-md font-mono text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+                        </div>
+                        <div class="flex flex-wrap gap-1 mt-1.5">
+                            <button type="button" class="modal-prefix-chip text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#30363d] cursor-pointer" data-prefix="item()">item()</button>
+                            <button type="button" class="modal-prefix-chip text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#30363d] cursor-pointer" data-prefix="items('Apply_to_each')">items('Apply_to_each')</button>
+                            <button type="button" class="modal-prefix-chip text-[10px] font-mono px-1.5 py-0.5 rounded bg-white dark:bg-[#21262d] hover:bg-slate-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#30363d] cursor-pointer" data-prefix="body('Get_items')?['value']">body('Get_items')</button>
+                        </div>
+                    </div>
+
+                    <!-- Coalesce & Quote Options -->
+                    <div class="flex flex-col justify-between">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                            Options
+                        </span>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input id="modal-coalesce-toggle" type="checkbox" checked
+                                    class="w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363d] text-sky-600 focus:ring-sky-500" />
+                                <span class="text-xs text-slate-700 dark:text-slate-300">Use <span class="font-mono text-sky-600 dark:text-sky-400 font-semibold">coalesce(...)</span> fallback</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer select-none">
+                                <input id="modal-wrap-toggle" type="checkbox" checked
+                                    class="w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363d] text-sky-600 focus:ring-sky-500" />
+                                <span class="text-xs text-slate-700 dark:text-slate-300">Wrap with <span class="font-mono text-sky-600 dark:text-sky-400 font-semibold">@{...}</span></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">Generated JSON Preview</span>
+                        <span id="modal-field-count" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">0 fields</span>
+                    </div>
+                    <textarea id="modal-preview-textarea" rows="8" readonly
+                        class="w-full p-3 bg-slate-50 dark:bg-[#0d1117] border border-slate-200 dark:border-[#30363d] rounded-lg font-mono text-xs text-slate-900 dark:text-slate-100 focus:outline-none resize-none leading-relaxed"></textarea>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-[#0d1117] border-t border-slate-200 dark:border-[#30363d] flex items-center justify-between">
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Ready to paste into Compose, Select, or Parse JSON</span>
+                <div class="flex items-center gap-2">
+                    <button id="modal-close-footer-btn" type="button"
+                        class="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#21262d] rounded-lg transition cursor-pointer">
+                        Close
+                    </button>
+                    <button id="modal-copy-btn" type="button"
+                        class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium rounded-lg transition shadow-xs hover:shadow cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>Copy to Clipboard</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Toast Notification -->
     <div id="toast"
         class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-200 pointer-events-none flex items-center gap-2.5 px-3.5 py-2.5 bg-white dark:bg-[#161b22] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-[#30363d] rounded-lg shadow-xl max-w-md">
@@ -532,6 +690,8 @@
         let currentJsonData = null;
         let selectedNodeInfo = null;
         let toastTimeout = null;
+        let isMultiSelectMode = false;
+        const selectedFieldsMap = new Map();
 
         // --- Theme Switcher Logic ---
 
@@ -617,6 +777,130 @@
 
         function hideError() {
             document.getElementById('error-message').classList.add('hidden');
+        }
+
+        // --- Multi-Copy & Multi-Select Engine ---
+
+        function toggleMultiSelectMode() {
+            isMultiSelectMode = !isMultiSelectMode;
+            const btn = document.getElementById('toggle-multi-select-btn');
+            if (btn) {
+                if (isMultiSelectMode) {
+                    btn.classList.add('bg-sky-50', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'border-sky-300', 'dark:border-sky-700');
+                    btn.classList.remove('bg-white', 'dark:bg-[#21262d]', 'text-slate-700', 'dark:text-slate-300');
+                } else {
+                    btn.classList.remove('bg-sky-50', 'dark:bg-sky-950/40', 'text-sky-600', 'dark:text-sky-400', 'border-sky-300', 'dark:border-sky-700');
+                    btn.classList.add('bg-white', 'dark:bg-[#21262d]', 'text-slate-700', 'dark:text-slate-300');
+                }
+            }
+
+            // Toggle visibility of checkboxes & select-all buttons in tree
+            document.querySelectorAll('.node-checkbox, .select-all-keys-btn').forEach(el => {
+                el.classList.toggle('hidden', !isMultiSelectMode);
+            });
+        }
+
+        function refreshTreeSelectionVisuals() {
+            document.querySelectorAll('#json-display .node-row').forEach(row => {
+                const checkbox = row.querySelector('.node-checkbox');
+                if (checkbox && row._nodeKeyId) {
+                    const isSelected = selectedFieldsMap.has(row._nodeKeyId);
+                    checkbox.checked = isSelected;
+                    row.classList.toggle('multi-selected', isSelected);
+                }
+            });
+        }
+
+        function updateMultiCopyUI() {
+            const count = selectedFieldsMap.size;
+            const bar = document.getElementById('multi-copy-bar');
+            const badge = document.getElementById('selected-count-badge');
+            if (!bar || !badge) return;
+
+            badge.textContent = `${count} field${count === 1 ? '' : 's'} selected`;
+
+            if (count > 0) {
+                bar.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+                bar.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+            } else {
+                bar.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+                bar.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            }
+
+            const modal = document.getElementById('multi-copy-modal');
+            if (modal && !modal.classList.contains('hidden')) {
+                updateModalPreview();
+            }
+        }
+
+        function clearMultiSelection() {
+            selectedFieldsMap.clear();
+            refreshTreeSelectionVisuals();
+            updateMultiCopyUI();
+        }
+
+        function generateMultiCopyJSON(options = {}) {
+            const prefixInput = document.getElementById('modal-prefix-input');
+            const coalesceToggle = document.getElementById('modal-coalesce-toggle');
+            const wrapToggle = document.getElementById('modal-wrap-toggle');
+
+            const prefix = options.prefix !== undefined ? options.prefix : (prefixInput ? prefixInput.value.trim() : 'item()');
+            const useCoalesce = options.useCoalesce !== undefined ? options.useCoalesce : (coalesceToggle ? coalesceToggle.checked : true);
+            const useWrap = options.useWrap !== undefined ? options.useWrap : (wrapToggle ? wrapToggle.checked : true);
+
+            if (selectedFieldsMap.size === 0) {
+                return '{\n}';
+            }
+
+            const lines = [];
+            selectedFieldsMap.forEach((fieldInfo) => {
+                const key = fieldInfo.key;
+                const type = fieldInfo.type;
+
+                // Escape single quotes for Power Automate expression
+                const escapedKey = key.toString().replace(/'/g, "''");
+                const pathSuffix = `?['${escapedKey}']`;
+                const fullPath = prefix ? `${prefix}${pathSuffix}` : pathSuffix;
+
+                let valExpr = '';
+                if (useCoalesce) {
+                    const fallback = type === 'string' ? "''" : "'null'";
+                    const coalesceExpr = `coalesce(${fullPath}, ${fallback})`;
+                    if (type === 'string') {
+                        valExpr = useWrap ? `"@{${coalesceExpr}}"` : `"${coalesceExpr}"`;
+                    } else {
+                        valExpr = useWrap ? `@{${coalesceExpr}}` : coalesceExpr;
+                    }
+                } else {
+                    if (type === 'string') {
+                        valExpr = useWrap ? `"@{${fullPath}}"` : `"${fullPath}"`;
+                    } else {
+                        valExpr = useWrap ? `@{${fullPath}}` : fullPath;
+                    }
+                }
+
+                const safeKey = JSON.stringify(key);
+                lines.push(`  ${safeKey}: ${valExpr}`);
+            });
+
+            return `{\n${lines.join(',\n')}\n}`;
+        }
+
+        function updateModalPreview() {
+            const textarea = document.getElementById('modal-preview-textarea');
+            const countSpan = document.getElementById('modal-field-count');
+            if (!textarea) return;
+
+            const count = selectedFieldsMap.size;
+            if (countSpan) {
+                countSpan.textContent = `${count} field${count === 1 ? '' : 's'}`;
+            }
+
+            const prefix = document.getElementById('modal-prefix-input')?.value || 'item()';
+            const useCoalesce = document.getElementById('modal-coalesce-toggle')?.checked ?? true;
+            const useWrap = document.getElementById('modal-wrap-toggle')?.checked ?? true;
+
+            textarea.value = generateMultiCopyJSON({ prefix, useCoalesce, useWrap });
         }
 
         // --- Path Computation for Power Automate ---
@@ -784,8 +1068,16 @@
                 prefixText = `<span class="text-indigo-700 dark:text-indigo-300 font-medium font-mono hover:text-indigo-900 dark:hover:text-indigo-200">"${searchQuery ? keyHighlight.html : escapeHTML(key)}"</span><span class="text-slate-400 dark:text-slate-500 mx-1.5">:</span>`;
             }
 
+            const nodeKeyId = currentPathArray.map(p => p.type === 'array' ? `[${p.value}]` : p.value).join('.') || 'root';
+            const fieldKey = key !== null && key !== "root" ? key : (isArrayItem && index !== null ? `[${index}]` : 'root');
+            const nodeType = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+
             const rowDiv = document.createElement('div');
             rowDiv.className = 'node-row flex items-center py-0.5 px-1.5 rounded cursor-pointer';
+            rowDiv._nodeKeyId = nodeKeyId;
+            if (selectedFieldsMap.has(nodeKeyId)) {
+                rowDiv.classList.add('multi-selected');
+            }
 
             const inlineCopyBtn = document.createElement('button');
             inlineCopyBtn.type = 'button';
@@ -793,7 +1085,33 @@
             inlineCopyBtn.title = 'Copy PA Expression';
             inlineCopyBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
 
-            const nodeType = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+            // Multi-Select Checkbox
+            let checkbox = null;
+            if ((key !== null && key !== "root") || (isArrayItem && index !== null)) {
+                checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = `node-checkbox w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363d] bg-white dark:bg-[#0d1117] text-sky-600 focus:ring-sky-500 focus:ring-offset-0 mr-1.5 cursor-pointer shrink-0 ${isMultiSelectMode ? '' : 'hidden'}`;
+                checkbox.checked = selectedFieldsMap.has(nodeKeyId);
+                checkbox.title = 'Select field for Multi-Copy';
+
+                checkbox.onclick = (e) => {
+                    e.stopPropagation();
+                    if (checkbox.checked) {
+                        selectedFieldsMap.set(nodeKeyId, {
+                            id: nodeKeyId,
+                            key: fieldKey,
+                            pathArray: currentPathArray,
+                            type: nodeType,
+                            value: value
+                        });
+                        rowDiv.classList.add('multi-selected');
+                    } else {
+                        selectedFieldsMap.delete(nodeKeyId);
+                        rowDiv.classList.remove('multi-selected');
+                    }
+                    updateMultiCopyUI();
+                };
+            }
 
             const handleNodeClick = (e) => {
                 e.stopPropagation();
@@ -819,12 +1137,14 @@
             if (value === null) {
                 contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-400 dark:text-slate-500 italic font-mono">${searchQuery ? valHighlight.html : 'null'}</span>`;
                 rowDiv.appendChild(inlineCopyBtn);
+                if (checkbox) rowDiv.appendChild(checkbox);
                 rowDiv.appendChild(contentDiv);
                 wrapper.appendChild(rowDiv);
 
             } else if (Array.isArray(value)) {
                 contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">[</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${value.length} items</span>`;
                 rowDiv.appendChild(inlineCopyBtn);
+                if (checkbox) rowDiv.appendChild(checkbox);
                 rowDiv.appendChild(contentDiv);
                 wrapper.appendChild(rowDiv);
 
@@ -861,7 +1181,45 @@
             } else if (typeof value === 'object') {
                 const keysCount = Object.keys(value).length;
                 contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="text-slate-700 dark:text-slate-300 font-medium hover:text-sky-600 dark:hover:text-sky-300 bracket-btn cursor-pointer">{</span> <span class="text-[11px] text-slate-400 dark:text-slate-500 font-normal ml-1.5 select-none">// ${keysCount} keys</span>`;
+
+                // Select All Keys button on Object row
+                const selectAllBtn = document.createElement('button');
+                selectAllBtn.type = 'button';
+                selectAllBtn.className = `select-all-keys-btn text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#21262d] hover:bg-sky-100 dark:hover:bg-[#30363d] text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 border border-slate-200 dark:border-[#30363d] transition ml-2 cursor-pointer ${isMultiSelectMode ? '' : 'hidden'}`;
+                selectAllBtn.title = 'Select / Deselect all keys in this object';
+                selectAllBtn.textContent = 'Select All';
+
+                selectAllBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    const childKeys = Object.keys(value);
+                    const allChildIds = childKeys.map(k => [...currentPathArray, { type: 'object', value: k }].map(p => p.type === 'array' ? `[${p.value}]` : p.value).join('.'));
+                    const areAllSelected = allChildIds.every(id => selectedFieldsMap.has(id));
+
+                    childKeys.forEach((k, idx) => {
+                        const childPathArray = [...currentPathArray, { type: 'object', value: k }];
+                        const childId = allChildIds[idx];
+                        const childVal = value[k];
+                        const childType = childVal === null ? 'null' : Array.isArray(childVal) ? 'array' : typeof childVal;
+                        if (areAllSelected) {
+                            selectedFieldsMap.delete(childId);
+                        } else {
+                            selectedFieldsMap.set(childId, {
+                                id: childId,
+                                key: k,
+                                pathArray: childPathArray,
+                                type: childType,
+                                value: childVal
+                            });
+                        }
+                    });
+                    refreshTreeSelectionVisuals();
+                    updateMultiCopyUI();
+                };
+
+                contentDiv.appendChild(selectAllBtn);
+
                 rowDiv.appendChild(inlineCopyBtn);
+                if (checkbox) rowDiv.appendChild(checkbox);
                 rowDiv.appendChild(contentDiv);
                 wrapper.appendChild(rowDiv);
 
@@ -907,6 +1265,7 @@
 
                 contentDiv.innerHTML = `${toggleBtnHtml}${prefixText}<span class="${valClass} break-all">${displayVal}</span>`;
                 rowDiv.appendChild(inlineCopyBtn);
+                if (checkbox) rowDiv.appendChild(checkbox);
                 rowDiv.appendChild(contentDiv);
                 wrapper.appendChild(rowDiv);
             }
@@ -931,6 +1290,82 @@
                 themeToggleBtn.addEventListener('click', toggleTheme);
             }
 
+            // 0.1 Multi-Select Toolbar Toggle
+            const toggleMultiBtn = document.getElementById('toggle-multi-select-btn');
+            if (toggleMultiBtn) {
+                toggleMultiBtn.addEventListener('click', toggleMultiSelectMode);
+            }
+
+            // 0.2 Floating Multi-Copy Action Bar Handlers
+            const quickMultiCopyBtn = document.getElementById('quick-multi-copy-btn');
+            if (quickMultiCopyBtn) {
+                quickMultiCopyBtn.addEventListener('click', () => {
+                    const schema = generateMultiCopyJSON();
+                    copyToClipboard(schema, `Copied Schema (${selectedFieldsMap.size} fields)`);
+                });
+            }
+
+            const openMultiPreviewBtn = document.getElementById('open-multi-preview-btn');
+            const multiCopyModal = document.getElementById('multi-copy-modal');
+            if (openMultiPreviewBtn && multiCopyModal) {
+                openMultiPreviewBtn.addEventListener('click', () => {
+                    multiCopyModal.classList.remove('hidden');
+                    updateModalPreview();
+                });
+            }
+
+            const clearSelectionBtn = document.getElementById('clear-selection-btn');
+            if (clearSelectionBtn) {
+                clearSelectionBtn.addEventListener('click', clearMultiSelection);
+            }
+
+            // 0.3 Multi-Copy Modal Handlers
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalCloseFooterBtn = document.getElementById('modal-close-footer-btn');
+            const closeModal = () => {
+                if (multiCopyModal) multiCopyModal.classList.add('hidden');
+            };
+            if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+            if (modalCloseFooterBtn) modalCloseFooterBtn.addEventListener('click', closeModal);
+            if (multiCopyModal) {
+                multiCopyModal.addEventListener('click', (e) => {
+                    if (e.target.id === 'multi-copy-modal') closeModal();
+                });
+            }
+
+            const modalCopyBtn = document.getElementById('modal-copy-btn');
+            if (modalCopyBtn) {
+                modalCopyBtn.addEventListener('click', () => {
+                    const text = document.getElementById('modal-preview-textarea').value;
+                    copyToClipboard(text, `Copied Schema (${selectedFieldsMap.size} fields)`);
+                });
+            }
+
+            const modalPrefixInput = document.getElementById('modal-prefix-input');
+            if (modalPrefixInput) {
+                modalPrefixInput.addEventListener('input', updateModalPreview);
+            }
+
+            const modalCoalesceToggle = document.getElementById('modal-coalesce-toggle');
+            if (modalCoalesceToggle) {
+                modalCoalesceToggle.addEventListener('change', updateModalPreview);
+            }
+
+            const modalWrapToggle = document.getElementById('modal-wrap-toggle');
+            if (modalWrapToggle) {
+                modalWrapToggle.addEventListener('change', updateModalPreview);
+            }
+
+            document.querySelectorAll('.modal-prefix-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const prefix = chip.getAttribute('data-prefix');
+                    if (modalPrefixInput) {
+                        modalPrefixInput.value = prefix;
+                        updateModalPreview();
+                    }
+                });
+            });
+
             // 1. Action Presets Click
             document.querySelectorAll('.action-chip').forEach(btn => {
                 btn.addEventListener('click', (e) => {
@@ -950,6 +1385,7 @@
             // 2. Render JSON Button
             document.getElementById('render-paste-btn').addEventListener('click', () => {
                 const text = jsonInputText.value.trim();
+                clearMultiSelection();
                 processAndDisplay(text);
             });
 
@@ -976,6 +1412,7 @@
             const loadSample = () => {
                 jsonInputText.value = JSON.stringify(SAMPLE_JSON, null, 2);
                 paActionInput.value = "body('Get_items')?['value']";
+                clearMultiSelection();
                 processAndDisplay(jsonInputText.value);
             };
             document.getElementById('quick-sample-btn').addEventListener('click', loadSample);
@@ -990,6 +1427,7 @@
                     </div>
                 `;
                 currentJsonData = null;
+                clearMultiSelection();
                 document.getElementById('inspector-formula').value = 'Select any key or value in the tree...';
                 document.getElementById('inspector-path').textContent = 'root';
                 document.getElementById('inspector-type-badge').textContent = 'None';
@@ -1003,6 +1441,7 @@
                 const reader = new FileReader();
                 reader.onload = (evt) => {
                     jsonInputText.value = evt.target.result;
+                    clearMultiSelection();
                     processAndDisplay(evt.target.result);
                 };
                 reader.readAsText(file);
@@ -1034,6 +1473,7 @@
                     const reader = new FileReader();
                     reader.onload = (evt) => {
                         jsonInputText.value = evt.target.result;
+                        clearMultiSelection();
                         processAndDisplay(evt.target.result);
                     };
                     reader.readAsText(file);
