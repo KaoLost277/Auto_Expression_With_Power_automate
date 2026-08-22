@@ -47,7 +47,21 @@
 - **No Glowing / Neon Effects**: Avoid neon glow animations, ambient blur orbs, glowing drop shadows (`shadow-sky-500/25`, `blur-2xl`), or pulsating neon effects.
 - **Flat, Elegant & Minimalist Aesthetic**: Use subtle, refined dark/neutral tones (e.g. slate, zinc, neutral grays), crisp thin borders (`border-slate-700/80` or `border-zinc-800`), clean typography, and purposeful micro-interactions with flat hover states.
 
+## Git & Branching Workflow Guardrails
+- **Branch-First Principle**: NEVER write or commit code directly on the `main` branch. Every feature, enhancement, bug fix, or refactor MUST be developed on its own dedicated working branch.
+- **Branch Naming Standard**:
+  - `feature/<feature-name>`: For new capabilities and UI features (e.g. `feature/multi-copy`, `feature/parse-json-schema`).
+  - `fix/<bug-name>`: For bug fixes and regression resolutions (e.g. `fix/coalesce-expression-quotes`).
+  - `refactor/<name>`: For code cleanups and structure improvements without functional change.
+  - `chore/<name>`: For documentation, config, or agent rule updates.
+- **Mandatory Pre-Flight Branch Check**:
+  - Before making any code modifications, the Agent must verify the current active branch using `git branch --show-current`.
+  - If the active branch is `main` or if a new independent task is starting, the Agent MUST create and checkout a new branch (e.g. `git checkout -b feature/<name>`) from the latest stable base and announce the branch name in the plan.
+- **Easy Rollback & Isolation**:
+  - Keeping development strictly on feature branches ensures that if any issue, regression, or dead end occurs, changes can be cleanly discarded (`git checkout main`, `git branch -D ...`) or reverted without impacting the stable codebase.
+
 ## Agent Behavior In This Repo
+- Always perform the Mandatory Pre-Flight Branch Check before modifying files; never work directly on `main`.
 - Prefer small, surgical edits in AutoExpresso.html.
 - Avoid refactors that split files unless the user asks for restructuring.
 - When adding logic, keep functions readable and side effects localized.
